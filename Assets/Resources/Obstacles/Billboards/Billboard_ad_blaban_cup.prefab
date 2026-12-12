@@ -280,7 +280,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8224487853370715704}
   - component: {fileID: 6887322733488583773}
-  - component: {fileID: 9206858317265074674}
+  - component: {fileID: 6660286621226750999}
   m_Layer: 0
   m_Name: Billboard_ad_blaban_cup
   m_TagString: Untagged
@@ -328,7 +328,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3.15, y: 1.65, z: 0.6}
   m_Center: {x: 0, y: 2.1, z: 0.05}
---- !u!114 &9206858317265074674
+--- !u!114 &6660286621226750999
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -337,7 +337,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4638728708969491301}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5db1e675280de264c9313e46cc8fbc64, type: 3}
+  m_Script: {fileID: 11500000, guid: 978589223e48a104681d78985a2b0e5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Obstacle
   damage: 1

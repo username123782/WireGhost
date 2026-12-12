@@ -1,173 +1,281 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerRunner : MonoBehaviour
 {
-    [Header("Forward Speed")]
-    public float startSpeed = 10f;
+    [Header("Movement & Lanes")]
+    public float forwardSpeed = 11f;
     public float maxSpeed = 24f;
-    public float speedIncreaseRate = 0.2f;
-    [HideInInspector] public float currentSpeed;
-
-    [Header("Lanes (Left = -2.5, Center = 0, Right = 2.5)")]
-    public float laneDistance = 2.5f;
+    public float speedAcceleration = 0.15f;
+    public float laneWidth = 2.6f;
     public float laneSwitchSpeed = 14f;
-    private int currentLane = 1; // 0 = Left, 1 = Center, 2 = Right
 
-    [Header("Jump & Gravity (Height 1.8m, Gravity -30)")]
-    public float jumpHeight = 1.8f;
-    public float gravity = -30f;
-    private float verticalVelocity;
+    [Header("Jump & Gravity")]
+    public float jumpForce = 9.2f;
+    public float gravity = -26f;
+    public float fastFallGravityMultiplier = 2.2f;
 
-    [Header("Slide")]
-    public float slideDuration = 0.7f;
-    private bool isSliding;
-    private float slideTimer;
-    private float originalHeight;
-    private Vector3 originalCenter;
+    [Header("Slide Timing & Cooldown")]
+    public float slideDuration = 0.62f;
+    public float slideCooldown = 0.15f;
+    public float standingHeight = 1.8f;
+    public float slideHeight = 0.85f;
 
-    [Header("Combat & Stats")]
-    public int maxHealth = 100;
-    public int currentHealth;
-    public int score;
-    public float attackRange = 2.2f;
-    public LayerMask enemyLayer;
+    [Header("Health (Ready for Boss Fight Healthbar)")]
+    public int maxHealth = 3;
+    public float invincibleTime = 1.2f;
+    public UnityEvent<int, int> onHealthChanged; // (currentHealth, maxHealth)
+
+    [Header("Visual Lean & Slide Alignment")]
+    public Transform visualModel;
+    public float laneLeanAngle = 15f;
+    public float visualLerpSpeed = 14f;
+    public float slideYawOffset = 0f;
+
+    public int Health { get; private set; }
+    public bool IsSliding { get; private set; }
+    public bool IsDead { get; private set; }
 
     private CharacterController controller;
     private Animator animator;
-    private bool isDead;
+    private Renderer[] renderers;
+    private ObstacleSpawner spawner;
 
-    private static readonly int SpeedHash = Animator.StringToHash("Speed");
-    private static readonly int MotionSpeedHash = Animator.StringToHash("MotionSpeed");
-    private static readonly int GroundedHash = Animator.StringToHash("Grounded");
-    private static readonly int JumpHash = Animator.StringToHash("Jump");
-    private static readonly int FreeFallHash = Animator.StringToHash("FreeFall");
+    private Vector3 startPosition;
+    private float initialForwardSpeed;
+    private int currentLane = 0; // -1 = Left, 0 = Center, 1 = Right
+    private float verticalVelocity;
+    private float slideTimer;
+    private float slideCooldownTimer;
+    private float invincibleTimer;
+    private float score;
+    private float currentRoll;
+
+    private static readonly int AnimSpeed = Animator.StringToHash("Speed");
+    private static readonly int AnimGrounded = Animator.StringToHash("Grounded");
+    private static readonly int AnimJump = Animator.StringToHash("Jump");
+    private static readonly int AnimFreeFall = Animator.StringToHash("FreeFall");
+    private static readonly int AnimMotionSpeed = Animator.StringToHash("MotionSpeed");
+    private static readonly int AnimSlide = Animator.StringToHash("Slide");
+
+    void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        animator = GetComponentInChildren<Animator>();
+        renderers = GetComponentsInChildren<Renderer>();
+        spawner = FindFirstObjectByType<ObstacleSpawner>();
+
+        if (visualModel == null && transform.childCount > 0)
+            visualModel = transform.GetChild(0);
+
+        startPosition = transform.position;
+        initialForwardSpeed = forwardSpeed;
+        Health = maxHealth;
+    }
 
     void Start()
     {
-        controller = GetComponent<CharacterController>();
-        animator = GetComponent<Animator>();
-
-        originalHeight = controller.height;
-        originalCenter = controller.center;
-        currentSpeed = startSpeed;
-        currentHealth = maxHealth;
-
-        if (animator != null)
-            animator.applyRootMotion = false;
+        onHealthChanged?.Invoke(Health, maxHealth);
     }
 
     void Update()
     {
-        if (isDead) return;
+        if (IsDead) return;
 
-        var kb = Keyboard.current;
-        var mouse = Mouse.current;
-        if (kb == null) return;
-
-        currentSpeed = Mathf.Min(maxSpeed, currentSpeed + speedIncreaseRate * Time.deltaTime);
-
-        if ((kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) && currentLane > 0)
-            currentLane--;
-        if ((kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) && currentLane < 2)
-            currentLane++;
-
-        bool grounded = controller.isGrounded;
-        if (grounded && verticalVelocity < 0f)
-            verticalVelocity = -2f;
-
-        if (kb.spaceKey.wasPressedThisFrame && grounded)
+        // 1. Invincibility flash after taking a hit
+        if (invincibleTimer > 0f)
         {
-            if (isSliding) EndSlide();
-            verticalVelocity = Mathf.Sqrt(2f * Mathf.Abs(gravity) * jumpHeight);
-
-            if (animator != null)
-                animator.SetBool(JumpHash, true);
+            invincibleTimer -= Time.deltaTime;
+            bool visible = invincibleTimer <= 0f || Mathf.Repeat(invincibleTimer * 12f, 1f) > 0.5f;
+            SetRenderersVisible(visible);
         }
 
-        if ((kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) && !isSliding)
-            StartSlide();
+        // 2. Speed progression & score
+        forwardSpeed = Mathf.Min(maxSpeed, forwardSpeed + speedAcceleration * Time.deltaTime);
+        score += forwardSpeed * Time.deltaTime;
 
-        if (isSliding)
+        // 3. Tick post-slide cooldown
+        if (!IsSliding && slideCooldownTimer > 0f)
+            slideCooldownTimer -= Time.deltaTime;
+
+        // 4. Read Input
+        var kb = Keyboard.current;
+        if (kb != null)
+        {
+            if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame)
+                ChangeLane(-1);
+            if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)
+                ChangeLane(1);
+
+            if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+                Jump();
+
+            if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)
+                TryStartSlide();
+        }
+
+        // 5. Slide timer
+        if (IsSliding)
         {
             slideTimer -= Time.deltaTime;
-            if (slideTimer <= 0f) EndSlide();
+            if (slideTimer <= 0f)
+                EndSlide();
         }
 
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
-            Attack();
+        // 6. Gravity & fast-fall
+        if (controller.isGrounded && verticalVelocity < 0f)
+        {
+            verticalVelocity = -2f;
+        }
+        else
+        {
+            float gravMult = (IsSliding && verticalVelocity < 0f) ? fastFallGravityMultiplier : 1f;
+            verticalVelocity += gravity * gravMult * Time.deltaTime;
+        }
 
-        verticalVelocity += gravity * Time.deltaTime;
-        float targetX = (currentLane - 1) * laneDistance;
-        float moveX = (targetX - transform.position.x) * laneSwitchSpeed;
+        // 7. Move forward & across lanes
+        float targetX = currentLane * laneWidth;
+        float deltaX = (targetX - transform.position.x) * laneSwitchSpeed;
+        Vector3 move = new Vector3(deltaX, verticalVelocity, forwardSpeed);
+        controller.Move(move * Time.deltaTime);
 
-        Vector3 velocity = new Vector3(moveX, verticalVelocity, currentSpeed);
-        controller.Move(velocity * Time.deltaTime);
+        // 8. Drive Animator & visual lean
+        UpdateAnimationsAndPose(targetX - transform.position.x);
 
-        UpdateAnimator(grounded);
-
-        score += Mathf.RoundToInt(currentSpeed * Time.deltaTime * 10f);
+        // 9. Fall check -> Respawn from the beginning
         if (transform.position.y < -5f)
-            Die();
+            Respawn();
     }
 
-    void UpdateAnimator(bool grounded)
+    void ChangeLane(int direction)
     {
-        if (animator == null) return;
-
-        animator.SetFloat(SpeedHash, currentSpeed);
-        animator.SetFloat(MotionSpeedHash, 1f);
-        animator.SetBool(GroundedHash, grounded);
-
-        if (grounded)
-        {
-            animator.SetBool(JumpHash, false);
-            animator.SetBool(FreeFallHash, false);
-        }
-        else if (verticalVelocity < -1f)
-        {
-            animator.SetBool(FreeFallHash, true);
-        }
+        currentLane = Mathf.Clamp(currentLane + direction, -1, 1);
     }
 
-    void StartSlide()
+    void Jump()
     {
-        isSliding = true;
+        if (!controller.isGrounded) return;
+        if (IsSliding) return;
+
+        verticalVelocity = jumpForce;
+        if (animator != null)
+            animator.SetBool(AnimJump, true);
+    }
+
+    void TryStartSlide()
+    {
+        if (IsSliding || slideCooldownTimer > 0f) return;
+
+        IsSliding = true;
         slideTimer = slideDuration;
-        controller.height = originalHeight * 0.5f;
-        controller.center = new Vector3(originalCenter.x, originalCenter.y * 0.5f, originalCenter.z);
+        controller.height = slideHeight;
+        controller.center = new Vector3(0f, slideHeight * 0.5f, 0f);
     }
 
     void EndSlide()
     {
-        isSliding = false;
-        controller.height = originalHeight;
-        controller.center = originalCenter;
+        IsSliding = false;
+        slideCooldownTimer = slideCooldown;
+        controller.height = standingHeight;
+        controller.center = new Vector3(0f, standingHeight * 0.5f, 0f);
     }
 
-    void Attack()
+    public void TakeHit(int damage)
     {
-        Vector3 attackOrigin = transform.position + Vector3.up * 1f + transform.forward * 1.2f;
-        Collider[] hits = Physics.OverlapSphere(attackOrigin, attackRange, enemyLayer);
-        foreach (Collider hit in hits)
+        if (IsDead || invincibleTimer > 0f) return;
+
+        Health = Mathf.Max(0, Health - damage);
+        invincibleTimer = invincibleTime;
+        onHealthChanged?.Invoke(Health, maxHealth);
+        Debug.Log($"Hit! Health: {Health}/{maxHealth}");
+
+        if (Health <= 0)
+            Respawn();
+    }
+
+    public void Respawn()
+    {
+        Debug.Log("Respawning from the beginning! Score reached: " + Mathf.FloorToInt(score));
+
+        if (IsSliding)
+            EndSlide();
+
+        slideCooldownTimer = 0f;
+        invincibleTimer = 0f;
+        SetRenderersVisible(true);
+
+        controller.enabled = false;
+        transform.position = startPosition;
+        controller.enabled = true;
+
+        currentLane = 0;
+        verticalVelocity = 0f;
+        forwardSpeed = initialForwardSpeed;
+        score = 0f;
+        Health = maxHealth;
+        IsDead = false;
+
+        onHealthChanged?.Invoke(Health, maxHealth);
+
+        if (animator != null)
         {
-            Destroy(hit.gameObject);
-            score += 100;
+            animator.SetBool(AnimSlide, false);
+            animator.SetBool(AnimJump, false);
+            animator.SetBool(AnimFreeFall, false);
+            animator.SetFloat(AnimSpeed, 6f);
+        }
+
+        if (spawner == null)
+            spawner = FindFirstObjectByType<ObstacleSpawner>();
+        if (spawner != null)
+            spawner.ResetLevel();
+    }
+
+    void SetRenderersVisible(bool visible)
+    {
+        if (renderers == null) return;
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] != null)
+                renderers[i].enabled = visible;
         }
     }
 
-    public void TakeDamage(int damage)
+    void UpdateAnimationsAndPose(float xError)
     {
-        if (isDead) return;
-        currentHealth -= damage;
-        if (currentHealth <= 0)
-            Die();
+        if (animator != null)
+        {
+            bool grounded = controller.isGrounded;
+            animator.SetFloat(AnimSpeed, 6f);
+            animator.SetFloat(AnimMotionSpeed, 1f);
+            animator.SetBool(AnimGrounded, grounded);
+            animator.SetBool(AnimSlide, IsSliding);
+
+            if (grounded && verticalVelocity <= 0f)
+                animator.SetBool(AnimJump, false);
+
+            animator.SetBool(AnimFreeFall, !grounded && verticalVelocity < -1.5f);
+        }
+
+        if (visualModel != null)
+        {
+            float targetRoll = Mathf.Clamp(-xError * laneLeanAngle, -laneLeanAngle, laneLeanAngle);
+            currentRoll = Mathf.Lerp(currentRoll, targetRoll, visualLerpSpeed * Time.deltaTime);
+        }
     }
 
-    void Die()
+    void LateUpdate()
     {
-        isDead = true;
-        Debug.Log("Game Over! Final Score: " + score);
+        if (visualModel != null)
+        {
+            float yaw = IsSliding ? slideYawOffset : 0f;
+            visualModel.localRotation = Quaternion.Euler(0f, yaw, currentRoll);
+        }
     }
+
+    public void OnFootstep(AnimationEvent animationEvent) { }
+
+    public void OnLand(AnimationEvent animationEvent) { }
 }

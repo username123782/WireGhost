@@ -119,7 +119,12 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &475416581
+--- !u!1 &1085445079 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7201124306868484527, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
+  m_PrefabInstance: {fileID: 2684632506478851949}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1150663572
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,28 +132,54 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 475416582}
+  - component: {fileID: 1150663574}
+  - component: {fileID: 1150663573}
   m_Layer: 0
-  m_Name: Endpoint
+  m_Name: ObstacleSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &475416582
+--- !u!114 &1150663573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150663572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74a63c9ad1b6a324eb54f433cf89860a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstacleSpawner
+  playerRunner: {fileID: 1325662409}
+  segmentPrefabs:
+  - {fileID: 1085445079}
+  startingSegment: {fileID: 1351769208}
+  defaultSegmentLength: 217
+  spawnAhead: 350
+  despawnBehind: 260
+  firstSpawnDistance: 24
+  minGap: 14
+  maxGap: 22
+  billboardChance: 0.4
+  doctorChance: 0.4
+  doubleDishChance: 0.3
+--- !u!4 &1150663574
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 475416581}
+  m_GameObject: {fileID: 1150663572}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 30}
+  m_LocalPosition: {x: -0.41816, y: 16.97713, z: 3.95751}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1351769208}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1205866715
 GameObject:
@@ -162,6 +193,7 @@ GameObject:
   - component: {fileID: 1205866717}
   - component: {fileID: 1205866716}
   - component: {fileID: 1205866719}
+  - component: {fileID: 1205866720}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -287,6 +319,33 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1205866720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205866715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51af074da61e4eb429e733f65bb8c945, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunnerCamera
+  player: {fileID: 1325662415}
+  playerRunner: {fileID: 1325662409}
+  baseOffset: {x: 0, y: 2.8, z: -5.2}
+  basePitch: 14
+  runBobAmplitude: 0.09
+  runBobFrequency: 11
+  runSwayAmplitude: 0.06
+  horizontalFollowRatio: 0.75
+  horizontalSmoothTime: 0.07
+  verticalSmoothTime: 0.08
+  slideCameraDrop: -1.45
+  slideZSurge: 0.65
+  slidePitchOffset: -7
+  slideInSmoothTime: 0.07
+  slideOutSmoothTime: 0.18
 --- !u!1001 &1325662407
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -393,22 +452,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0cbd3ec198da53498b77934bad0cf4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRunner
-  startSpeed: 10
+  forwardSpeed: 11
   maxSpeed: 24
-  speedIncreaseRate: 0.2
-  currentSpeed: 0
-  laneDistance: 2.5
+  speedAcceleration: 0.15
+  laneWidth: 2.6
   laneSwitchSpeed: 14
-  jumpHeight: 1.8
+  jumpForce: 9.2
   gravity: -30
-  slideDuration: 0.7
-  maxHealth: 100
-  currentHealth: 0
-  score: 0
-  attackRange: 2.2
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 0
+  fastFallGravityMultiplier: 2.2
+  slideDuration: 0.62
+  slideCooldown: 0.15
+  standingHeight: 1.8
+  slideHeight: 0.85
+  maxHealth: 3
+  invincibleTime: 1.2
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  visualModel: {fileID: 0}
+  laneLeanAngle: 18
+  visualLerpSpeed: 14
+  slideYawOffset: 0
+--- !u!4 &1325662415 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1114260476483171701, guid: f7a3b83d4996a5c4cba55bdeda5d9c72, type: 3}
+  m_PrefabInstance: {fileID: 1325662407}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1351769208 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5684325049982798122, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
@@ -550,12 +619,8 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 734680987484486102, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 13
-      objectReference: {fileID: 0}
-    - target: {fileID: 734680987484486102, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -10
+      propertyPath: m_LocalPosition.z
+      value: 117
       objectReference: {fileID: 0}
     - target: {fileID: 5684325049982798122, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
       propertyPath: m_LocalPosition.x
@@ -603,10 +668,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 5684325049982798122, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 475416582}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2995081f639f966438daf2fe24e0b2fe, type: 3}
 --- !u!1660057539 &9223372036854775807
@@ -617,3 +679,4 @@ SceneRoots:
   - {fileID: 1802096950}
   - {fileID: 2684632506478851949}
   - {fileID: 1325662407}
+  - {fileID: 1150663574}

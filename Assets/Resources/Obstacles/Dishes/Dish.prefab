@@ -370,7 +370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7934602036409153243}
   - component: {fileID: 2261328123158268434}
-  - component: {fileID: 7574676864128364399}
+  - component: {fileID: 6796848079009408671}
   m_Layer: 0
   m_Name: Dish
   m_TagString: Untagged
@@ -419,7 +419,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1, y: 1.8, z: 1}
   m_Center: {x: 0, y: 0.9, z: -0.1}
---- !u!114 &7574676864128364399
+--- !u!114 &6796848079009408671
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -428,7 +428,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5949674555753975996}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5db1e675280de264c9313e46cc8fbc64, type: 3}
+  m_Script: {fileID: 11500000, guid: 978589223e48a104681d78985a2b0e5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Obstacle
   damage: 1
