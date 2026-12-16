@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
@@ -23,6 +23,11 @@ public class PlayerRunner : MonoBehaviour
     public float standingHeight = 1.8f;
     public float slideHeight = 0.85f;
 
+    [Header("Sprint Punch (Against Dropped Cops)")]
+    public float punchDuration = 0.35f;
+    public float punchCooldown = 0.25f;
+    public float punchRange = 2.4f;
+
     [Header("Health (Ready for Boss Fight Healthbar)")]
     public int maxHealth = 3;
     public float invincibleTime = 1.2f;
@@ -36,6 +41,7 @@ public class PlayerRunner : MonoBehaviour
 
     public int Health { get; private set; }
     public bool IsSliding { get; private set; }
+    public bool IsPunching { get; private set; }
     public bool IsDead { get; private set; }
 
     private CharacterController controller;
@@ -49,6 +55,8 @@ public class PlayerRunner : MonoBehaviour
     private float verticalVelocity;
     private float slideTimer;
     private float slideCooldownTimer;
+    private float punchTimer;
+    private float punchCooldownTimer;
     private float invincibleTimer;
     private float score;
     private float currentRoll;
@@ -59,6 +67,7 @@ public class PlayerRunner : MonoBehaviour
     private static readonly int AnimFreeFall = Animator.StringToHash("FreeFall");
     private static readonly int AnimMotionSpeed = Animator.StringToHash("MotionSpeed");
     private static readonly int AnimSlide = Animator.StringToHash("Slide");
+    private static readonly int AnimPunch = Animator.StringToHash("Punch");
 
     void Awake()
     {
@@ -96,12 +105,15 @@ public class PlayerRunner : MonoBehaviour
         forwardSpeed = Mathf.Min(maxSpeed, forwardSpeed + speedAcceleration * Time.deltaTime);
         score += forwardSpeed * Time.deltaTime;
 
-        // 3. Tick post-slide cooldown
+        // 3. Tick cooldowns
         if (!IsSliding && slideCooldownTimer > 0f)
             slideCooldownTimer -= Time.deltaTime;
+        if (!IsPunching && punchCooldownTimer > 0f)
+            punchCooldownTimer -= Time.deltaTime;
 
         // 4. Read Input
         var kb = Keyboard.current;
+        var mouse = Mouse.current;
         if (kb != null)
         {
             if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame)
@@ -114,14 +126,27 @@ public class PlayerRunner : MonoBehaviour
 
             if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)
                 TryStartSlide();
-        }
 
-        // 5. Slide timer
+            if (kb.fKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame)
+                TryStartPunch();
+        }
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            TryStartPunch();
+
+        // 5. Slide & Punch timers
         if (IsSliding)
         {
             slideTimer -= Time.deltaTime;
             if (slideTimer <= 0f)
                 EndSlide();
+        }
+
+        if (IsPunching)
+        {
+            punchTimer -= Time.deltaTime;
+            PunchNearbyCops();
+            if (punchTimer <= 0f)
+                EndPunch();
         }
 
         // 6. Gravity & fast-fall
@@ -168,6 +193,8 @@ public class PlayerRunner : MonoBehaviour
     {
         if (IsSliding || slideCooldownTimer > 0f) return;
 
+        if (IsPunching) EndPunch();
+
         IsSliding = true;
         slideTimer = slideDuration;
         controller.height = slideHeight;
@@ -180,6 +207,36 @@ public class PlayerRunner : MonoBehaviour
         slideCooldownTimer = slideCooldown;
         controller.height = standingHeight;
         controller.center = new Vector3(0f, standingHeight * 0.5f, 0f);
+    }
+
+    void TryStartPunch()
+    {
+        if (IsPunching || punchCooldownTimer > 0f || IsSliding) return;
+
+        IsPunching = true;
+        punchTimer = punchDuration;
+        if (animator != null)
+            animator.SetTrigger(AnimPunch);
+    }
+
+    void EndPunch()
+    {
+        IsPunching = false;
+        punchCooldownTimer = punchCooldown;
+    }
+
+    void PunchNearbyCops()
+    {
+        DroppedCop[] cops = FindObjectsByType<DroppedCop>(FindObjectsSortMode.None);
+        for (int i = 0; i < cops.Length; i++)
+        {
+            if (cops[i] == null) continue;
+            Vector3 diff = cops[i].transform.position - transform.position;
+            if (diff.z >= -0.5f && diff.z <= punchRange && Mathf.Abs(diff.x) <= 1.2f && Mathf.Abs(diff.y) <= 1.4f)
+            {
+                cops[i].KnockOut(diff.x >= 0f ? 1f : -1f);
+            }
+        }
     }
 
     public void TakeHit(int damage)
@@ -201,8 +258,11 @@ public class PlayerRunner : MonoBehaviour
 
         if (IsSliding)
             EndSlide();
+        if (IsPunching)
+            EndPunch();
 
         slideCooldownTimer = 0f;
+        punchCooldownTimer = 0f;
         invincibleTimer = 0f;
         SetRenderersVisible(true);
 
