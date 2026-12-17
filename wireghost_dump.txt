@@ -1,0 +1,1338 @@
+﻿===== TOP-LEVEL ASSET FOLDERS =====
+audio
+Low Poly Character Series 1_SWAT
+Low Poly Helicopters Pack Free
+materials
+models
+prefabs
+Resources
+Scenes
+scripts
+Settings
+Starter Assets
+textures
+ui
+UnityTechnologies
+vfx
+x bot animations
+_Recovery
+_WireGhost
+
+===== FILES =====
+.\Assets\_WireGhost\Segment.prefab
+.\Assets\_WireGhost\X Bot@Running Slide.fbx
+.\Assets\_WireGhost\Editor\RebuildSwatSetup.cs
+.\Assets\_WireGhost\Materials\Building_Mat.mat
+.\Assets\_WireGhost\Materials\Floor_Mat.mat
+.\Assets\_WireGhost\Prefabs\Segment.prefab
+.\Assets\_WireGhost\Prefabs\SwatCop.prefab
+.\Assets\_WireGhost\Prefabs\SwatCopController.controller
+.\Assets\_WireGhost\Scenes\Level1.unity
+.\Assets\_WireGhost\Scripts\DroppedCop.cs
+.\Assets\_WireGhost\Scripts\HelicopterCopDropper.cs
+.\Assets\_WireGhost\Scripts\Obstacle.cs
+.\Assets\_WireGhost\Scripts\ObstacleSpawner.cs
+.\Assets\_WireGhost\Scripts\PlayerRunner.cs
+.\Assets\_WireGhost\Scripts\RunnerCamera.cs
+.\Assets\x bot animations\Jumping with flip .fbx
+.\Assets\x bot animations\X Bot@Big Jump.fbx
+.\Assets\x bot animations\X Bot@Climbing Down Wall.fbx
+.\Assets\x bot animations\X Bot@Climbing Down.fbx
+.\Assets\x bot animations\X Bot@Climbing Up Wall.fbx
+.\Assets\x bot animations\X Bot@Cross Punch.fbx
+.\Assets\x bot animations\X Bot@Diagonal Wall Run.fbx
+.\Assets\x bot animations\X Bot@Drop Kick.fbx
+.\Assets\x bot animations\X Bot@Dying Backwards.fbx
+.\Assets\x bot animations\X Bot@Falling Idle (1).fbx
+.\Assets\x bot animations\X Bot@Falling Idle.fbx
+.\Assets\x bot animations\X Bot@Falling To Roll.fbx
+.\Assets\x bot animations\X Bot@Fighting Idle.fbx
+.\Assets\x bot animations\X Bot@Flying Back Death.fbx
+.\Assets\x bot animations\X Bot@Flying Kick.fbx
+.\Assets\x bot animations\X Bot@Flying Knee Punch Combo (1).fbx
+.\Assets\x bot animations\X Bot@Flying Knee Punch Combo.fbx
+.\Assets\x bot animations\X Bot@Hard Landing.fbx
+.\Assets\x bot animations\X Bot@Hook Punch.fbx
+.\Assets\x bot animations\X Bot@Idle Crouching.fbx
+.\Assets\x bot animations\X Bot@Jump From Wall.fbx
+.\Assets\x bot animations\X Bot@Jump Over.fbx
+.\Assets\x bot animations\X Bot@Jumping.fbx
+.\Assets\x bot animations\X Bot@Knocked Out.fbx
+.\Assets\x bot animations\X Bot@Running Slide.fbx
+.\Assets\x bot animations\X Bot@Sprint To Wall Climb.fbx
+.\Assets\x bot animations\X Bot@Standing Idle.fbx
+.\Assets\x bot animations\X Bot@Vault Over Box.fbx
+.\Assets\x bot animations\X Bot@Wall Run (1).fbx
+.\Assets\x bot animations\X Bot@Wall Run.fbx
+.\Assets\Low Poly Character Series 1_SWAT\Materials\Low Poly Character Icon.mat
+.\Assets\Low Poly Character Series 1_SWAT\Materials\Low Poly Character Lens.mat
+.\Assets\Low Poly Character Series 1_SWAT\Materials\Low Poly Character.mat
+.\Assets\Low Poly Character Series 1_SWAT\Materials\Low Poly Lens.mat
+.\Assets\Low Poly Character Series 1_SWAT\Materials\Low Poly Weapon.mat
+.\Assets\Low Poly Character Series 1_SWAT\Texture\Low Poly Character Icon.png
+.\Assets\Low Poly Character Series 1_SWAT\Texture\Low Poly Character.png
+.\Assets\Low Poly Character Series 1_SWAT\Texture\Low Poly Weapon.png
+.\Assets\Low Poly Character Series 1_SWAT\Low Poly Character Series 1_SWAT_HDRP.unitypackage
+.\Assets\Low Poly Character Series 1_SWAT\Low Poly Character Series 1_SWAT_URP.unitypackage
+.\Assets\Scenes\Level1.unity
+.\Assets\Resources\Obstacles\Billboards\Billboard_ad_albaraka.prefab
+.\Assets\Resources\Obstacles\Billboards\Billboard_ad_blaban.prefab
+.\Assets\Resources\Obstacles\Billboards\Billboard_ad_blaban_cup.prefab
+.\Assets\Resources\Obstacles\Billboards\Billboard_ad_mcdonalds.prefab
+.\Assets\Resources\Obstacles\Billboards\Billboard_ad_salb_burger.prefab
+.\Assets\Resources\Obstacles\Billboards\Doctor\Billboard_doctor_1.prefab
+.\Assets\Resources\Obstacles\Billboards\Doctor\Billboard_doctor_2.prefab
+.\Assets\Resources\Obstacles\Dishes\Dish.prefab
+.\Assets\Resources\Obstacles\Doctor\Billboard_doctor_1.prefab
+.\Assets\Resources\Obstacles\Doctor\Billboard_doctor_2.prefab
+.\Assets\materials\Ad_ad_albaraka.mat
+.\Assets\materials\Ad_ad_blaban.mat
+.\Assets\materials\Ad_ad_blaban_cup.mat
+.\Assets\materials\Ad_ad_mcdonalds.mat
+.\Assets\materials\Ad_ad_salb_burger.mat
+.\Assets\materials\Ad_doctor_1.mat
+.\Assets\materials\Ad_doctor_2.mat
+.\Assets\materials\Billboard_Frame.mat
+.\Assets\materials\Billboard_Pole.mat
+.\Assets\materials\Dish_LNB.mat
+.\Assets\materials\Dish_Metal.mat
+.\Assets\materials\Dish_White.mat
+
+===== SCRIPTS =====
+
+----- .\Assets\scripts\Editor\WireGhostTools.cs -----
+using UnityEditor;
+using UnityEngine;
+
+// Menu: Wire Ghost > Build Obstacle Prefabs
+// Builds the satellite dish and one billboard per texture found in Assets/textures/billboards
+public static class WireGhostTools
+{
+    const string BillboardTextures = "Assets/textures/billboards";
+
+    [MenuItem("Wire Ghost/Build Obstacle Prefabs")]
+    public static void BuildAll()
+    {
+        EnsureFolder("Assets/Resources");
+        EnsureFolder("Assets/Resources/Obstacles");
+        EnsureFolder("Assets/Resources/Obstacles/Dishes");
+        EnsureFolder("Assets/Resources/Obstacles/Billboards");
+        EnsureFolder("Assets/Resources/Obstacles/Doctor");
+
+        BuildDish();
+        int boards = BuildBillboards();
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("Wire Ghost: built 1 dish + " + boards + " billboards (Assets/Resources/Obstacles)");
+    }
+
+    // ---------- Dish ----------
+    static void BuildDish()
+    {
+        Material white = MakeLit("Dish_White", new Color(0.93f, 0.93f, 0.93f));
+        Material metal = MakeLit("Dish_Metal", new Color(0.55f, 0.57f, 0.60f));
+        Material dark = MakeLit("Dish_LNB", new Color(0.12f, 0.12f, 0.14f));
+
+        GameObject root = new GameObject("Dish");
+
+        // bolted base + mast
+        Part(PrimitiveType.Cylinder, "BasePlate", root.transform, new Vector3(0f, 0.03f, 0f), Vector3.zero, new Vector3(0.6f, 0.03f, 0.6f), metal);
+        Part(PrimitiveType.Cylinder, "Mast", root.transform, new Vector3(0f, 0.55f, 0.05f), Vector3.zero, new Vector3(0.09f, 0.55f, 0.09f), metal);
+
+        // oval reflector, tilted up toward the sky / the player
+        Part(PrimitiveType.Sphere, "Reflector", root.transform, new Vector3(0f, 1.25f, 0.05f), new Vector3(25f, 0f, 0f), new Vector3(1.0f, 1.25f, 0.2f), white);
+
+        // arm + LNB at the focal point
+        Part(PrimitiveType.Cylinder, "Arm", root.transform, new Vector3(0f, 1.14f, -0.44f), new Vector3(-27f, 0f, 0f), new Vector3(0.035f, 0.505f, 0.035f), metal);
+        Part(PrimitiveType.Cylinder, "LNB", root.transform, new Vector3(0f, 1.59f, -0.67f), new Vector3(-65f, 0f, 0f), new Vector3(0.12f, 0.08f, 0.12f), dark);
+
+        // trigger that hurts the player
+        BoxCollider box = root.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        box.center = new Vector3(0f, 0.9f, -0.1f);
+        box.size = new Vector3(1.1f, 1.8f, 1.0f);
+        root.AddComponent<Obstacle>();
+
+        // total height ~1.3 m so the player can jump over it
+        root.transform.localScale = Vector3.one * 0.7f;
+
+        PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Obstacles/Dishes/Dish.prefab");
+        Object.DestroyImmediate(root);
+    }
+
+    // ---------- Billboards ----------
+    static int BuildBillboards()
+    {
+        string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { BillboardTextures });
+        if (guids.Length == 0)
+        {
+            Debug.LogWarning("No textures found in " + BillboardTextures + " - copy the billboard PNGs there first.");
+            return 0;
+        }
+
+        Material frameMat = MakeLit("Billboard_Frame", new Color(0.16f, 0.17f, 0.20f));
+        Material poleMat = MakeLit("Billboard_Pole", new Color(0.45f, 0.47f, 0.50f));
+        int count = 0;
+
+        foreach (string guid in guids)
+        {
+            string texPath = AssetDatabase.GUIDToAssetPath(guid);
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            string texName = System.IO.Path.GetFileNameWithoutExtension(texPath);
+            bool isDoctor = texName.ToLower().StartsWith("doctor");
+
+            Material adMat = MakeTexturedUnlit("Ad_" + texName, tex);
+            GameObject root = new GameObject("Billboard_" + texName);
+
+            // board: 3 m x 1.5 m, bottom edge ~1.3 m above the roof (slide under it, or change lane)
+            Part(PrimitiveType.Cube, "Frame", root.transform, new Vector3(0f, 2.1f, 0.05f), Vector3.zero, new Vector3(3.15f, 1.65f, 0.1f), frameMat);
+            Part(PrimitiveType.Quad, "Face", root.transform, new Vector3(0f, 2.1f, -0.02f), Vector3.zero, new Vector3(3.0f, 1.5f, 1f), adMat);
+            Part(PrimitiveType.Cylinder, "PoleL", root.transform, new Vector3(-1.3f, 1.4f, 0.15f), Vector3.zero, new Vector3(0.1f, 1.4f, 0.1f), poleMat);
+            Part(PrimitiveType.Cylinder, "PoleR", root.transform, new Vector3(1.3f, 1.4f, 0.15f), Vector3.zero, new Vector3(0.1f, 1.4f, 0.1f), poleMat);
+
+            BoxCollider box = root.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(0f, 2.1f, 0.05f);
+            box.size = new Vector3(3.15f, 1.65f, 0.6f);
+            root.AddComponent<Obstacle>();
+
+            string folder = isDoctor ? "Assets/Resources/Obstacles/Doctor/" : "Assets/Resources/Obstacles/Billboards/";
+            PrefabUtility.SaveAsPrefabAsset(root, folder + root.name + ".prefab");
+            Object.DestroyImmediate(root);
+            count++;
+        }
+        return count;
+    }
+
+    // ---------- helpers ----------
+    static GameObject Part(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 euler, Vector3 scale, Material mat)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localEulerAngles = euler;
+        go.transform.localScale = scale;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.GetComponent<Renderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    static Shader FindShader(params string[] names)
+    {
+        foreach (string n in names)
+        {
+            Shader s = Shader.Find(n);
+            if (s != null) return s;
+        }
+        return null;
+    }
+
+    static Material MakeLit(string assetName, Color color)
+    {
+        string path = "Assets/materials/" + assetName + ".mat";
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(FindShader("Universal Render Pipeline/Lit", "Standard"));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.color = color;
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    static Material MakeTexturedUnlit(string assetName, Texture2D tex)
+    {
+        string path = "Assets/materials/" + assetName + ".mat";
+        Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null)
+        {
+            mat = new Material(FindShader("Universal Render Pipeline/Unlit", "Unlit/Texture"));
+            AssetDatabase.CreateAsset(mat, path);
+        }
+        mat.mainTexture = tex;
+        if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        int slash = path.LastIndexOf('/');
+        string parent = path.Substring(0, slash);
+        string name = path.Substring(slash + 1);
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, name);
+    }
+}
+
+
+----- .\Assets\_WireGhost\Editor\RebuildSwatSetup.cs -----
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static class RebuildSwatSetup
+{
+    [MenuItem("WireGhost/Rebuild SWAT Character & Scene")]
+    public static void RebuildAll()
+    {
+        const string swatFolder = "Assets/Low Poly Character Series 1_SWAT/Prefabs/Characters";
+        const string animSearchFolder = "Assets";
+        const string outputFolder = "Assets/_WireGhost/Prefabs";
+        const string controllerPath = "Assets/_WireGhost/Prefabs/SwatCopController.controller";
+        const string prefabPath = "Assets/_WireGhost/Prefabs/SwatCop.prefab";
+        const string scenePath = "Assets/_WireGhost/Scenes/Level1.unity";
+
+        if (!Directory.Exists(outputFolder))
+            Directory.CreateDirectory(outputFolder);
+
+        // 1. Load SWAT character prefab
+        string[] swatGuids = AssetDatabase.FindAssets("t:Prefab", new[] { swatFolder });
+        if (swatGuids.Length == 0)
+        {
+            Debug.LogError("[RebuildSwatSetup] No SWAT prefabs found in " + swatFolder);
+            return;
+        }
+        string chosenSwatPath = swatGuids
+            .Select(AssetDatabase.GUIDToAssetPath)
+            .OrderBy(p => p)
+            .First();
+        GameObject baseSwatPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(chosenSwatPath);
+
+        // 2. Locate Mixamo AnimationClips (Run, Idle, Fall/Jump)
+        AnimationClip runClip = FindClipByKeywords(animSearchFolder, new[] { "run", "sprint", "jog" });
+        AnimationClip idleClip = FindClipByKeywords(animSearchFolder, new[] { "idle", "breathing", "stand" });
+        AnimationClip fallClip = FindClipByKeywords(animSearchFolder, new[] { "fall", "jump", "air" });
+
+        // 3. Build AnimatorController matching DroppedCop.cs ("Speed", "Grounded")
+        if (File.Exists(controllerPath))
+            AssetDatabase.DeleteAsset(controllerPath);
+
+        AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+        controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        controller.AddParameter("Grounded", AnimatorControllerParameterType.Bool);
+
+        AnimatorStateMachine sm = controller.layers[0].stateMachine;
+        AnimatorState fallState = sm.AddState("DropFall");
+        fallState.motion = fallClip != null ? fallClip : (idleClip != null ? idleClip : runClip);
+
+        AnimatorState runState = sm.AddState("ChargeRun");
+        runState.motion = runClip != null ? runClip : idleClip;
+
+        sm.defaultState = fallState;
+
+        AnimatorStateTransition toRun = fallState.AddTransition(runState);
+        toRun.AddCondition(AnimatorConditionMode.If, 0f, "Grounded");
+        toRun.hasExitTime = false;
+        toRun.duration = 0.12f;
+
+        // 4. Instantiate SWAT, configure Animator, CapsuleCollider, DroppedCop, and URP materials
+        GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(baseSwatPrefab);
+        instance.name = "SwatCop";
+
+        Animator anim = instance.GetComponentInChildren<Animator>();
+        if (anim == null)
+            anim = instance.AddComponent<Animator>();
+        anim.runtimeAnimatorController = controller;
+        anim.applyRootMotion = false;
+
+        CapsuleCollider col = instance.GetComponent<CapsuleCollider>();
+        if (col == null)
+            col = instance.AddComponent<CapsuleCollider>();
+        col.center = new Vector3(0f, 0.9f, 0f);
+        col.radius = 0.35f;
+        col.height = 1.8f;
+        col.isTrigger = true;
+
+        DroppedCop copScript = instance.GetComponent<DroppedCop>();
+        if (copScript == null)
+            copScript = instance.AddComponent<DroppedCop>();
+        copScript.runTowardPlayerSpeed = 5.5f;
+        copScript.hitRadius = 0.9f;
+        copScript.contactDamage = 1;
+
+        Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+        if (urpLit != null)
+        {
+            foreach (Renderer r in instance.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (Material m in r.sharedMaterials)
+                {
+                    if (m != null && m.shader != null && m.shader.name == "Standard")
+                    {
+                        Texture mainTex = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
+                        Color colVal = m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
+                        m.shader = urpLit;
+                        if (mainTex != null && m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", mainTex);
+                        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", colVal);
+                    }
+                }
+            }
+        }
+
+        GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+        Object.DestroyImmediate(instance);
+
+        // 5. Wire PoliceHelicopter & SwatCop_Preview inside Level1.unity and save
+        if (File.Exists(scenePath))
+        {
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            PlayerRunner player = Object.FindFirstObjectByType<PlayerRunner>();
+
+            HelicopterCopDropper dropper = Object.FindFirstObjectByType<HelicopterCopDropper>();
+            if (dropper == null)
+            {
+                string[] heliGuids = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Low Poly Helicopters Pack Free" });
+                GameObject heliObj;
+                if (heliGuids.Length > 0)
+                {
+                    GameObject heliPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(heliGuids[0]));
+                    heliObj = (GameObject)PrefabUtility.InstantiatePrefab(heliPrefab);
+                }
+                else
+                {
+                    heliObj = new GameObject("PoliceHelicopter");
+                }
+                heliObj.name = "PoliceHelicopter";
+                heliObj.transform.position = new Vector3(0f, 9.5f, 34f);
+                dropper = heliObj.AddComponent<HelicopterCopDropper>();
+
+                var rotors = heliObj.GetComponentsInChildren<Transform>(true)
+                    .Where(t => t != heliObj.transform && (t.name.ToLower().Contains("rotor") || t.name.ToLower().Contains("blade")))
+                    .ToArray();
+                if (rotors.Length > 0)
+                    dropper.rotorBlades = rotors;
+            }
+
+            dropper.player = player;
+            dropper.swatsCopPrefab = savedPrefab;
+
+            GameObject existingSceneCop = GameObject.Find("SwatCop_Preview");
+            if (existingSceneCop != null)
+                Object.DestroyImmediate(existingSceneCop);
+
+            GameObject sceneCop = (GameObject)PrefabUtility.InstantiatePrefab(savedPrefab);
+            sceneCop.name = "SwatCop_Preview";
+            Vector3 basePos = player != null ? player.transform.position : Vector3.zero;
+            sceneCop.transform.position = new Vector3(0f, basePos.y, basePos.z + 18f);
+            sceneCop.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("[RebuildSwatSetup] Rebuilt SwatCop.prefab, SwatCopController.controller, and wired Level1.unity!");
+    }
+
+    private static AnimationClip FindClipByKeywords(string folder, string[] keywords)
+    {
+        string[] guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { folder });
+        foreach (string kw in keywords)
+        {
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.ToLower().Contains("preview")) continue;
+                Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
+                foreach (Object obj in assets)
+                {
+                    if (obj is AnimationClip clip && !clip.name.StartsWith("__preview__") && clip.name.ToLower().Contains(kw))
+                        return clip;
+                }
+            }
+        }
+        return null;
+    }
+}
+
+
+----- .\Assets\_WireGhost\Scripts\DroppedCop.cs -----
+using UnityEngine;
+
+public class DroppedCop : MonoBehaviour
+{
+    [Header("Movement & Drop")]
+    public float dropGravity = -24f;
+    public float runTowardPlayerSpeed = 5.5f;
+    public float groundY = 0f;
+    public float punchKnockbackSpeed = 28f;
+    public float punchUpwardVelocity = 11f;
+
+    [Header("Hit Detection")]
+    public float hitRadius = 0.85f;
+    public int contactDamage = 1;
+
+    private Animator animator;
+    private PlayerRunner player;
+    private float verticalVelocity;
+    private bool hasLanded;
+    private bool isKnockedOut;
+    private Vector3 knockbackVelocity;
+    private float despawnTimer = 12f;
+
+    public void Initialize(PlayerRunner targetPlayer, float targetGroundY, float approachSpeed)
+    {
+        player = targetPlayer;
+        groundY = targetGroundY;
+        runTowardPlayerSpeed = approachSpeed;
+    }
+
+    void Awake()
+    {
+        animator = GetComponentInChildren<Animator>();
+        if (player == null)
+            player = FindFirstObjectByType<PlayerRunner>();
+    }
+
+    void Update()
+    {
+        despawnTimer -= Time.deltaTime;
+        if (despawnTimer <= 0f)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (isKnockedOut)
+        {
+            knockbackVelocity.y += dropGravity * Time.deltaTime;
+            transform.position += knockbackVelocity * Time.deltaTime;
+            transform.Rotate(new Vector3(420f, 180f, 0f) * Time.deltaTime);
+            return;
+        }
+
+        if (!hasLanded)
+        {
+            verticalVelocity += dropGravity * Time.deltaTime;
+            Vector3 pos = transform.position;
+            pos.y += verticalVelocity * Time.deltaTime;
+
+            if (pos.y <= groundY)
+            {
+                pos.y = groundY;
+                verticalVelocity = 0f;
+                hasLanded = true;
+                if (animator != null)
+                {
+                    animator.SetBool("Grounded", true);
+                    animator.SetFloat("Speed", 5f);
+                }
+            }
+            transform.position = pos;
+        }
+        else
+        {
+            // Face the player (-Z) and charge down the lane
+            transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            transform.position += Vector3.back * (runTowardPlayerSpeed * Time.deltaTime);
+        }
+
+        if (player == null || player.IsDead) return;
+
+        // Despawn once well behind the player
+        if (transform.position.z < player.transform.position.z - 12f)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        // Check proximity to player
+        Vector3 toCop = transform.position - player.transform.position;
+        float horizontalDist = new Vector2(toCop.x, toCop.z).magnitude;
+        float verticalDiff = Mathf.Abs(toCop.y);
+
+        if (horizontalDist <= hitRadius && verticalDiff <= 1.3f)
+        {
+            if (player.IsPunching)
+            {
+                KnockOut(toCop.x >= 0f ? 1f : -1f);
+            }
+            else
+            {
+                player.TakeHit(contactDamage);
+                Destroy(gameObject);
+            }
+        }
+    }
+
+    public void KnockOut(float sideDir)
+    {
+        if (isKnockedOut) return;
+        isKnockedOut = true;
+        despawnTimer = 2.5f;
+        knockbackVelocity = new Vector3(sideDir * 8f, punchUpwardVelocity, punchKnockbackSpeed);
+    }
+}
+
+
+----- .\Assets\_WireGhost\Scripts\HelicopterCopDropper.cs -----
+using UnityEngine;
+
+public class HelicopterCopDropper : MonoBehaviour
+{
+    [Header("References")]
+    public PlayerRunner player;
+    public GameObject swatsCopPrefab;
+    public Transform dropPoint;
+    public Transform[] rotorBlades;
+
+    [Header("Flight & Positioning")]
+    public float leadDistanceZ = 34f;
+    public float hoverHeight = 9.5f;
+    public float laneFollowLerp = 3.5f;
+    public float rotorSpinSpeed = 1400f;
+
+    [Header("Cop Spawning")]
+    public float dropInterval = 3.2f;
+    public float minDropInterval = 1.6f;
+    public float copRunSpeed = 5.5f;
+    public float laneWidth = 2.6f;
+
+    private float dropTimer;
+    private int targetDropLane;
+
+    void Start()
+    {
+        if (player == null)
+            player = FindFirstObjectByType<PlayerRunner>();
+
+        if (player != null)
+            laneWidth = player.laneWidth;
+
+        dropTimer = dropInterval;
+        PickNextLane();
+    }
+
+    void Update()
+    {
+        // Spin main & tail rotors
+        if (rotorBlades != null)
+        {
+            for (int i = 0; i < rotorBlades.Length; i++)
+            {
+                if (rotorBlades[i] != null)
+                    rotorBlades[i].Rotate(Vector3.up, rotorSpinSpeed * Time.deltaTime, Space.Self);
+            }
+        }
+
+        if (player == null || player.IsDead) return;
+
+        // Fly ahead of the player and align over the chosen drop lane
+        float desiredX = targetDropLane * laneWidth;
+        float desiredY = player.transform.position.y + hoverHeight;
+        float desiredZ = player.transform.position.z + leadDistanceZ;
+
+        Vector3 current = transform.position;
+        float nextX = Mathf.Lerp(current.x, desiredX, laneFollowLerp * Time.deltaTime);
+        float nextY = Mathf.Lerp(current.y, desiredY, 4f * Time.deltaTime);
+        transform.position = new Vector3(nextX, nextY, desiredZ);
+
+        // Bank slightly when strafing between lanes
+        float tiltZ = Mathf.Clamp((current.x - desiredX) * 6f, -20f, 20f);
+        transform.rotation = Quaternion.Euler(8f, 180f, tiltZ);
+
+        // Countdown & drop cop
+        dropTimer -= Time.deltaTime;
+        if (dropTimer <= 0f)
+        {
+            DropCop();
+            dropInterval = Mathf.Max(minDropInterval, dropInterval - 0.05f);
+            dropTimer = dropInterval;
+            PickNextLane();
+        }
+    }
+
+    void PickNextLane()
+    {
+        targetDropLane = Random.Range(-1, 2); // -1, 0, or +1
+    }
+
+    void DropCop()
+    {
+        if (swatsCopPrefab == null) return;
+
+        Vector3 spawnPos = dropPoint != null
+            ? dropPoint.position
+            : new Vector3(targetDropLane * laneWidth, transform.position.y - 1.2f, transform.position.z);
+
+        // Snap X cleanly to the lane center so cops always run down a valid lane
+        spawnPos.x = targetDropLane * laneWidth;
+
+        GameObject copObj = Instantiate(swatsCopPrefab, spawnPos, Quaternion.Euler(0f, 180f, 0f));
+        DroppedCop cop = copObj.GetComponent<DroppedCop>();
+        if (cop == null)
+            cop = copObj.AddComponent<DroppedCop>();
+
+        float rooftopY = player != null ? player.transform.position.y : 0f;
+        cop.Initialize(player, rooftopY, copRunSpeed);
+    }
+}
+
+
+----- .\Assets\_WireGhost\Scripts\Obstacle.cs -----
+using UnityEngine;
+
+// Attach to any obstacle prefab (dishes, billboards, AC units, etc.).
+// Requires a Collider with "Is Trigger" checked.
+public class Obstacle : MonoBehaviour
+{
+    public int damage = 1;
+
+    void OnTriggerEnter(Collider other)
+    {
+        PlayerRunner player = other.GetComponentInParent<PlayerRunner>();
+        if (player != null)
+        {
+            player.TakeHit(damage);
+        }
+    }
+}
+
+----- .\Assets\_WireGhost\Scripts\ObstacleSpawner.cs -----
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ObstacleSpawner : MonoBehaviour
+{
+    [Header("References")]
+    public PlayerRunner playerRunner;
+
+    [Header("Rooftop Prefabs")]
+    [Tooltip("Drag your Segment prefab(s) here.")]
+    public GameObject[] segmentPrefabs;
+    [Tooltip("Drag the existing Segment already placed in Level1 so we chain after it.")]
+    public Transform startingSegment;
+    [Tooltip("Fallback length if a Segment has no 'Endpoint' child.")]
+    public float defaultSegmentLength = 220f;
+
+    [Header("Infinite Streaming Distances")]
+    public float spawnAhead = 350f;
+    public float despawnBehind = 260f;
+
+    [Header("Obstacle Layout")]
+    public float firstSpawnDistance = 24f;
+    public float minGap = 14f;
+    public float maxGap = 22f;
+
+    [Header("Chances")]
+    [Range(0f, 1f)] public float billboardChance = 0.4f;
+    [Range(0f, 1f)] public float doctorChance = 0.4f;
+    [Range(0f, 1f)] public float doubleDishChance = 0.3f;
+
+    private GameObject[] dishes;
+    private GameObject[] billboards;
+    private GameObject[] doctorBillboards;
+
+    private readonly List<GameObject> activeSegments = new List<GameObject>();
+    private readonly List<GameObject> activeObstacles = new List<GameObject>();
+
+    private float nextSegmentZ;
+    private float nextObstacleZ;
+    private bool firstBillboardDone;
+
+    void Start()
+    {
+        if (playerRunner == null)
+            playerRunner = FindFirstObjectByType<PlayerRunner>();
+
+        dishes = Resources.LoadAll<GameObject>("Obstacles/Dishes");
+        billboards = Resources.LoadAll<GameObject>("Obstacles/Billboards");
+        doctorBillboards = Resources.LoadAll<GameObject>("Obstacles/Doctor");
+
+        ResetLevel();
+    }
+
+    public void ResetLevel()
+    {
+        for (int i = activeSegments.Count - 1; i >= 0; i--)
+        {
+            if (activeSegments[i] != null)
+                Destroy(activeSegments[i]);
+        }
+        activeSegments.Clear();
+
+        for (int i = activeObstacles.Count - 1; i >= 0; i--)
+        {
+            if (activeObstacles[i] != null)
+                Destroy(activeObstacles[i]);
+        }
+        activeObstacles.Clear();
+
+        firstBillboardDone = false;
+
+        float playerZ = playerRunner != null ? playerRunner.transform.position.z : 0f;
+
+        if (startingSegment != null)
+        {
+            startingSegment.gameObject.SetActive(true);
+            nextSegmentZ = GetSegmentEndZ(startingSegment);
+        }
+        else
+        {
+            nextSegmentZ = playerZ;
+        }
+
+        nextObstacleZ = playerZ + firstSpawnDistance;
+    }
+
+    void Update()
+    {
+        if (playerRunner == null) return;
+
+        float playerZ = playerRunner.transform.position.z;
+
+        // 1. Spawn rooftop segments well ahead of the player
+        if (segmentPrefabs != null && segmentPrefabs.Length > 0)
+        {
+            while (nextSegmentZ < playerZ + spawnAhead)
+            {
+                GameObject prefab = segmentPrefabs[Random.Range(0, segmentPrefabs.Length)];
+                if (prefab == null) break;
+
+                GameObject seg = Instantiate(prefab, new Vector3(0f, 0f, nextSegmentZ), Quaternion.identity, transform);
+                activeSegments.Add(seg);
+                nextSegmentZ = GetSegmentEndZ(seg.transform);
+            }
+        }
+
+        // 2. Spawn obstacles ahead
+        while (nextObstacleZ < playerZ + spawnAhead)
+        {
+            SpawnAt(nextObstacleZ);
+            nextObstacleZ += Random.Range(minGap, maxGap);
+        }
+
+        // 3. Only destroy segments after their ENDPOINT is far behind the player
+        for (int i = activeSegments.Count - 1; i >= 0; i--)
+        {
+            if (activeSegments[i] == null)
+            {
+                activeSegments.RemoveAt(i);
+            }
+            else if (GetSegmentEndZ(activeSegments[i].transform) < playerZ - 40f)
+            {
+                Destroy(activeSegments[i]);
+                activeSegments.RemoveAt(i);
+            }
+        }
+
+        // 4. Clean up passed obstacles
+        for (int i = activeObstacles.Count - 1; i >= 0; i--)
+        {
+            if (activeObstacles[i] == null)
+            {
+                activeObstacles.RemoveAt(i);
+            }
+            else if (activeObstacles[i].transform.position.z < playerZ - despawnBehind)
+            {
+                Destroy(activeObstacles[i]);
+                activeObstacles.RemoveAt(i);
+            }
+        }
+    }
+
+    float GetSegmentEndZ(Transform target)
+    {
+        Transform endpoint = target.Find("Endpoint");
+        if (endpoint != null)
+            return endpoint.position.z;
+
+        return target.position.z + defaultSegmentLength;
+    }
+
+    void SpawnAt(float z)
+    {
+        bool hasBillboards = billboards.Length + doctorBillboards.Length > 0;
+        bool hasDishes = dishes.Length > 0;
+        if (!hasBillboards && !hasDishes) return;
+
+        bool billboard = hasBillboards && (!hasDishes || Random.value < billboardChance);
+        int lane = Random.Range(0, 3);
+
+        if (billboard)
+        {
+            SpawnObstacle(PickBillboard(), lane, z);
+        }
+        else
+        {
+            SpawnObstacle(dishes[Random.Range(0, dishes.Length)], lane, z);
+
+            if (Random.value < doubleDishChance)
+            {
+                int other = (lane + Random.Range(1, 3)) % 3;
+                SpawnObstacle(dishes[Random.Range(0, dishes.Length)], other, z);
+            }
+        }
+    }
+
+    GameObject PickBillboard()
+    {
+        bool hasDoctor = doctorBillboards.Length > 0;
+        bool hasAds = billboards.Length > 0;
+
+        bool doctor = hasDoctor && (!hasAds || !firstBillboardDone || Random.value < doctorChance);
+        firstBillboardDone = true;
+
+        GameObject[] pool = doctor ? doctorBillboards : billboards;
+        return pool[Random.Range(0, pool.Length)];
+    }
+
+    void SpawnObstacle(GameObject prefab, int lane, float z)
+    {
+        if (prefab == null) return;
+        float laneW = playerRunner != null ? playerRunner.laneWidth : 2.6f;
+        Vector3 pos = new Vector3((lane - 1) * laneW, 0f, z);
+        GameObject go = Instantiate(prefab, pos, Quaternion.identity, transform);
+        activeObstacles.Add(go);
+    }
+}
+
+----- .\Assets\_WireGhost\Scripts\PlayerRunner.cs -----
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(CharacterController))]
+public class PlayerRunner : MonoBehaviour
+{
+    [Header("Movement & Lanes")]
+    public float forwardSpeed = 11f;
+    public float maxSpeed = 24f;
+    public float speedAcceleration = 0.15f;
+    public float laneWidth = 2.6f;
+    public float laneSwitchSpeed = 14f;
+
+    [Header("Jump & Gravity")]
+    public float jumpForce = 9.2f;
+    public float gravity = -26f;
+    public float fastFallGravityMultiplier = 2.2f;
+
+    [Header("Slide Timing & Cooldown")]
+    public float slideDuration = 0.62f;
+    public float slideCooldown = 0.15f;
+    public float standingHeight = 1.8f;
+    public float slideHeight = 0.85f;
+
+    [Header("Sprint Punch (Against Dropped Cops)")]
+    public float punchDuration = 0.35f;
+    public float punchCooldown = 0.25f;
+    public float punchRange = 2.4f;
+
+    [Header("Health (Ready for Boss Fight Healthbar)")]
+    public int maxHealth = 3;
+    public float invincibleTime = 1.2f;
+    public UnityEvent<int, int> onHealthChanged; // (currentHealth, maxHealth)
+
+    [Header("Visual Lean & Slide Alignment")]
+    public Transform visualModel;
+    public float laneLeanAngle = 15f;
+    public float visualLerpSpeed = 14f;
+    public float slideYawOffset = 0f;
+
+    public int Health { get; private set; }
+    public bool IsSliding { get; private set; }
+    public bool IsPunching { get; private set; }
+    public bool IsDead { get; private set; }
+
+    private CharacterController controller;
+    private Animator animator;
+    private Renderer[] renderers;
+    private ObstacleSpawner spawner;
+
+    private Vector3 startPosition;
+    private float initialForwardSpeed;
+    private int currentLane = 0; // -1 = Left, 0 = Center, 1 = Right
+    private float verticalVelocity;
+    private float slideTimer;
+    private float slideCooldownTimer;
+    private float punchTimer;
+    private float punchCooldownTimer;
+    private float invincibleTimer;
+    private float score;
+    private float currentRoll;
+
+    private static readonly int AnimSpeed = Animator.StringToHash("Speed");
+    private static readonly int AnimGrounded = Animator.StringToHash("Grounded");
+    private static readonly int AnimJump = Animator.StringToHash("Jump");
+    private static readonly int AnimFreeFall = Animator.StringToHash("FreeFall");
+    private static readonly int AnimMotionSpeed = Animator.StringToHash("MotionSpeed");
+    private static readonly int AnimSlide = Animator.StringToHash("Slide");
+    private static readonly int AnimPunch = Animator.StringToHash("Punch");
+
+    void Awake()
+    {
+        controller = GetComponent<CharacterController>();
+        animator = GetComponentInChildren<Animator>();
+        renderers = GetComponentsInChildren<Renderer>();
+        spawner = FindFirstObjectByType<ObstacleSpawner>();
+
+        if (visualModel == null && transform.childCount > 0)
+            visualModel = transform.GetChild(0);
+
+        startPosition = transform.position;
+        initialForwardSpeed = forwardSpeed;
+        Health = maxHealth;
+    }
+
+    void Start()
+    {
+        onHealthChanged?.Invoke(Health, maxHealth);
+    }
+
+    void Update()
+    {
+        if (IsDead) return;
+
+        // 1. Invincibility flash after taking a hit
+        if (invincibleTimer > 0f)
+        {
+            invincibleTimer -= Time.deltaTime;
+            bool visible = invincibleTimer <= 0f || Mathf.Repeat(invincibleTimer * 12f, 1f) > 0.5f;
+            SetRenderersVisible(visible);
+        }
+
+        // 2. Speed progression & score
+        forwardSpeed = Mathf.Min(maxSpeed, forwardSpeed + speedAcceleration * Time.deltaTime);
+        score += forwardSpeed * Time.deltaTime;
+
+        // 3. Tick cooldowns
+        if (!IsSliding && slideCooldownTimer > 0f)
+            slideCooldownTimer -= Time.deltaTime;
+        if (!IsPunching && punchCooldownTimer > 0f)
+            punchCooldownTimer -= Time.deltaTime;
+
+        // 4. Read Input
+        var kb = Keyboard.current;
+        var mouse = Mouse.current;
+        if (kb != null)
+        {
+            if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame)
+                ChangeLane(-1);
+            if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)
+                ChangeLane(1);
+
+            if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+                Jump();
+
+            if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame || kb.leftCtrlKey.wasPressedThisFrame)
+                TryStartSlide();
+
+            if (kb.fKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame)
+                TryStartPunch();
+        }
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            TryStartPunch();
+
+        // 5. Slide & Punch timers
+        if (IsSliding)
+        {
+            slideTimer -= Time.deltaTime;
+            if (slideTimer <= 0f)
+                EndSlide();
+        }
+
+        if (IsPunching)
+        {
+            punchTimer -= Time.deltaTime;
+            PunchNearbyCops();
+            if (punchTimer <= 0f)
+                EndPunch();
+        }
+
+        // 6. Gravity & fast-fall
+        if (controller.isGrounded && verticalVelocity < 0f)
+        {
+            verticalVelocity = -2f;
+        }
+        else
+        {
+            float gravMult = (IsSliding && verticalVelocity < 0f) ? fastFallGravityMultiplier : 1f;
+            verticalVelocity += gravity * gravMult * Time.deltaTime;
+        }
+
+        // 7. Move forward & across lanes
+        float targetX = currentLane * laneWidth;
+        float deltaX = (targetX - transform.position.x) * laneSwitchSpeed;
+        Vector3 move = new Vector3(deltaX, verticalVelocity, forwardSpeed);
+        controller.Move(move * Time.deltaTime);
+
+        // 8. Drive Animator & visual lean
+        UpdateAnimationsAndPose(targetX - transform.position.x);
+
+        // 9. Fall check -> Respawn from the beginning
+        if (transform.position.y < -5f)
+            Respawn();
+    }
+
+    void ChangeLane(int direction)
+    {
+        currentLane = Mathf.Clamp(currentLane + direction, -1, 1);
+    }
+
+    void Jump()
+    {
+        if (!controller.isGrounded) return;
+        if (IsSliding) return;
+
+        verticalVelocity = jumpForce;
+        if (animator != null)
+            animator.SetBool(AnimJump, true);
+    }
+
+    void TryStartSlide()
+    {
+        if (IsSliding || slideCooldownTimer > 0f) return;
+
+        if (IsPunching) EndPunch();
+
+        IsSliding = true;
+        slideTimer = slideDuration;
+        controller.height = slideHeight;
+        controller.center = new Vector3(0f, slideHeight * 0.5f, 0f);
+    }
+
+    void EndSlide()
+    {
+        IsSliding = false;
+        slideCooldownTimer = slideCooldown;
+        controller.height = standingHeight;
+        controller.center = new Vector3(0f, standingHeight * 0.5f, 0f);
+    }
+
+    void TryStartPunch()
+    {
+        if (IsPunching || punchCooldownTimer > 0f || IsSliding) return;
+
+        IsPunching = true;
+        punchTimer = punchDuration;
+        if (animator != null)
+            animator.SetTrigger(AnimPunch);
+    }
+
+    void EndPunch()
+    {
+        IsPunching = false;
+        punchCooldownTimer = punchCooldown;
+    }
+
+    void PunchNearbyCops()
+    {
+        DroppedCop[] cops = FindObjectsByType<DroppedCop>(FindObjectsSortMode.None);
+        for (int i = 0; i < cops.Length; i++)
+        {
+            if (cops[i] == null) continue;
+            Vector3 diff = cops[i].transform.position - transform.position;
+            if (diff.z >= -0.5f && diff.z <= punchRange && Mathf.Abs(diff.x) <= 1.2f && Mathf.Abs(diff.y) <= 1.4f)
+            {
+                cops[i].KnockOut(diff.x >= 0f ? 1f : -1f);
+            }
+        }
+    }
+
+    public void TakeHit(int damage)
+    {
+        if (IsDead || invincibleTimer > 0f) return;
+
+        Health = Mathf.Max(0, Health - damage);
+        invincibleTimer = invincibleTime;
+        onHealthChanged?.Invoke(Health, maxHealth);
+        Debug.Log($"Hit! Health: {Health}/{maxHealth}");
+
+        if (Health <= 0)
+            Respawn();
+    }
+
+    public void Respawn()
+    {
+        Debug.Log("Respawning from the beginning! Score reached: " + Mathf.FloorToInt(score));
+
+        if (IsSliding)
+            EndSlide();
+        if (IsPunching)
+            EndPunch();
+
+        slideCooldownTimer = 0f;
+        punchCooldownTimer = 0f;
+        invincibleTimer = 0f;
+        SetRenderersVisible(true);
+
+        controller.enabled = false;
+        transform.position = startPosition;
+        controller.enabled = true;
+
+        currentLane = 0;
+        verticalVelocity = 0f;
+        forwardSpeed = initialForwardSpeed;
+        score = 0f;
+        Health = maxHealth;
+        IsDead = false;
+
+        onHealthChanged?.Invoke(Health, maxHealth);
+
+        if (animator != null)
+        {
+            animator.SetBool(AnimSlide, false);
+            animator.SetBool(AnimJump, false);
+            animator.SetBool(AnimFreeFall, false);
+            animator.SetFloat(AnimSpeed, 6f);
+        }
+
+        if (spawner == null)
+            spawner = FindFirstObjectByType<ObstacleSpawner>();
+        if (spawner != null)
+            spawner.ResetLevel();
+    }
+
+    void SetRenderersVisible(bool visible)
+    {
+        if (renderers == null) return;
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] != null)
+                renderers[i].enabled = visible;
+        }
+    }
+
+    void UpdateAnimationsAndPose(float xError)
+    {
+        if (animator != null)
+        {
+            bool grounded = controller.isGrounded;
+            animator.SetFloat(AnimSpeed, 6f);
+            animator.SetFloat(AnimMotionSpeed, 1f);
+            animator.SetBool(AnimGrounded, grounded);
+            animator.SetBool(AnimSlide, IsSliding);
+
+            if (grounded && verticalVelocity <= 0f)
+                animator.SetBool(AnimJump, false);
+
+            animator.SetBool(AnimFreeFall, !grounded && verticalVelocity < -1.5f);
+        }
+
+        if (visualModel != null)
+        {
+            float targetRoll = Mathf.Clamp(-xError * laneLeanAngle, -laneLeanAngle, laneLeanAngle);
+            currentRoll = Mathf.Lerp(currentRoll, targetRoll, visualLerpSpeed * Time.deltaTime);
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (visualModel != null)
+        {
+            float yaw = IsSliding ? slideYawOffset : 0f;
+            visualModel.localRotation = Quaternion.Euler(0f, yaw, currentRoll);
+        }
+    }
+
+    public void OnFootstep(AnimationEvent animationEvent) { }
+
+    public void OnLand(AnimationEvent animationEvent) { }
+}
+
+
+----- .\Assets\_WireGhost\Scripts\RunnerCamera.cs -----
+using UnityEngine;
+
+public class RunnerCamera : MonoBehaviour
+{
+    [Header("Target")]
+    public Transform player;
+    public PlayerRunner playerRunner;
+
+    [Header("Framing Offsets")]
+    public Vector3 baseOffset = new Vector3(0f, 2.75f, -5.2f);
+    public float basePitch = 14f;
+
+    [Header("Ground Run Motion (Prevents Static Feel)")]
+    public float runBobAmplitude = 0.09f;    // Subtle vertical camera motion while sprinting on ground
+    public float runBobFrequency = 11f;      // Matches footstep cadence
+    public float runSwayAmplitude = 0.06f;   // Subtle horizontal step sway
+
+    [Header("Smooth Tracking")]
+    [Range(0f, 1f)] public float horizontalFollowRatio = 0.78f;
+    public float horizontalSmoothTime = 0.07f;
+    public float verticalSmoothTime = 0.08f;
+
+    [Header("Slide Camera Response")]
+    public float slideCameraDrop = -1.55f;   // Drops low to the ground during slide
+    public float slideZSurge = 0.75f;        // Moves closer with the slide
+    public float slidePitchOffset = -8f;     // Tilts slightly up while low
+    public float slideInSmoothTime = 0.07f;
+    public float slideOutSmoothTime = 0.22f; // Rises smoothly with the GetUp animation
+
+    private float currentX;
+    private float currentY;
+    private float currentZOffset;
+    private float currentPitch;
+    private float bobTimer;
+
+    private float xVelocity;
+    private float yVelocity;
+    private float zVelocity;
+    private float pitchVelocity;
+
+    void Awake()
+    {
+        var brain = GetComponent("CinemachineBrain") as Behaviour;
+        if (brain != null)
+            brain.enabled = false;
+
+        if (playerRunner == null)
+            playerRunner = player != null ? player.GetComponent<PlayerRunner>() : FindFirstObjectByType<PlayerRunner>();
+
+        if (player == null && playerRunner != null)
+            player = playerRunner.transform;
+    }
+
+    void Start()
+    {
+        if (player != null)
+        {
+            currentX = player.position.x * horizontalFollowRatio;
+            currentY = player.position.y + baseOffset.y;
+        }
+        currentZOffset = baseOffset.z;
+        currentPitch = basePitch;
+    }
+
+    void LateUpdate()
+    {
+        if (player == null) return;
+
+        bool isSliding = playerRunner != null && playerRunner.IsSliding;
+        float smoothTime = isSliding ? slideInSmoothTime : slideOutSmoothTime;
+
+        // Subtle dynamic camera bob/sway while running on the ground (stops during slide)
+        float bobY = 0f;
+        float swayX = 0f;
+        if (!isSliding)
+        {
+            bobTimer += Time.deltaTime * runBobFrequency;
+            bobY = Mathf.Sin(bobTimer) * runBobAmplitude;
+            swayX = Mathf.Cos(bobTimer * 0.5f) * runSwayAmplitude;
+        }
+
+        float targetX = (player.position.x * horizontalFollowRatio) + swayX;
+        float targetY = player.position.y + baseOffset.y + bobY + (isSliding ? slideCameraDrop : 0f);
+        float targetZOffset = baseOffset.z + (isSliding ? slideZSurge : 0f);
+        float targetPitch = basePitch + (isSliding ? slidePitchOffset : 0f);
+
+        currentX = Mathf.SmoothDamp(currentX, targetX, ref xVelocity, horizontalSmoothTime);
+        currentY = Mathf.SmoothDamp(currentY, targetY, ref yVelocity, isSliding ? slideInSmoothTime : verticalSmoothTime);
+        currentZOffset = Mathf.SmoothDamp(currentZOffset, targetZOffset, ref zVelocity, smoothTime);
+        currentPitch = Mathf.SmoothDamp(currentPitch, targetPitch, ref pitchVelocity, smoothTime);
+
+        transform.position = new Vector3(currentX, currentY, player.position.z + currentZOffset);
+        transform.rotation = Quaternion.Euler(currentPitch, 0f, 0f);
+    }
+}
