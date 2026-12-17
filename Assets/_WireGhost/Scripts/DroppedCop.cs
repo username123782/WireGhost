@@ -66,16 +66,15 @@ public class DroppedCop : MonoBehaviour
                 if (animator != null)
                 {
                     animator.SetBool("Grounded", true);
-                    animator.SetFloat("Speed", 5f);
+                    animator.SetFloat("Speed", 0f);
                 }
             }
             transform.position = pos;
         }
         else
         {
-            // Face the player (-Z) and charge down the lane
+            // Face the player (-Z) and stay in place idling
             transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-            transform.position += Vector3.back * (runTowardPlayerSpeed * Time.deltaTime);
         }
 
         if (player == null || player.IsDead) return;
