@@ -291,6 +291,7 @@ public static partial class BuildCP1RoofChain
         }
 
         EditorSceneManager.MarkSceneDirty(section.scene);
+            ApplyDensePhase2(section, root.transform, obstacles.transform, curZ, curY, roofWidth, barrierPrefab, pipePrefab, acPrefab, fencePrefab, copPrefab);
         Debug.Log("[RoofChain] Built: " + root.transform.childCount + " parts, ends at z = " + curZ.ToString("F1") + ", final roof height = " + curY.ToString("F2") + ". Press Play to test.");
     }
 
