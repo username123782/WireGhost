@@ -16,9 +16,9 @@ public class ParkourZone : MonoBehaviour
     public float climbDuration = 0.42f;
     public float climbForwardClearance = 2.6f;
 
-    public float vaultBoostZ = 2.6f;
-    public float vaultBoostY = 4.6f;
-    public float vaultDuration = 0.30f;
+    public float vaultBoostZ = 2.2f;
+    public float vaultBoostY = 4.2f;
+    public float vaultDuration = 0.28f;
 }
 
 public class ParkourTrainingSpawner : MonoBehaviour
@@ -33,35 +33,34 @@ public class ParkourTrainingSpawner : MonoBehaviour
     [Header("References")]
     public PlayerRunner playerRunner;
 
-    [Header("White Roof Settings")]
-    public GameObject roofDeckPrefab;
-    public float roofWidth = 8f;
-    public float roofThickness = 1.0f;
-    public float minRoofLength = 14f;
-    public float maxRoofLength = 22f;
-    public float spawnAhead = 120f;
-    public float despawnBehind = 45f;
+    [Header("Rooftop Segments")]
+    public GameObject[] segmentPrefabs;
+    public Transform startingSegment;
+    public float defaultSegmentLength = 220f;
+    public float spawnAhead = 350f;
+    public float despawnBehind = 260f;
 
-    [Header("Height & Gap Tuning")]
-    public float climbStepUp = 2.0f;
-    public float climbGap = 2.6f;
-    public float rollStepDown = 2.4f;
-    public float rollGap = 3.0f;
-    public float vaultGap = 0.3f;          // Small / connected gap for VaultOverBox
-    public float maxRoofHeight = 6.0f;
-    public float minRoofHeight = 0.0f;
+    [Header("Parkour Stations")]
+    public float firstStationZ = 28f;
+    public float minStationGap = 36f;
+    public float maxStationGap = 46f;
+    public float highRoofHeight = 2.2f;
+    public float climbRoofHeight = 2.0f;
+    public float boxGapWidth = 1.5f;
 
     [Header("Parkour Sync Tuning")]
     public float climbDuration = 0.42f;
     public float climbForwardClearance = 2.6f;
-    public float vaultBoostZ = 2.6f;
-    public float vaultBoostY = 4.6f;
-    public float vaultDuration = 0.30f;
+    public float vaultBoostZ = 2.2f;
+    public float vaultBoostY = 4.2f;
+    public float vaultDuration = 0.28f;
 
-    private readonly List<GameObject> activeRoofs = new List<GameObject>();
-    private float nextRoofZ;
-    private float currentRoofY;
-    private int roofCounter;
+    private readonly List<GameObject> activeSegments = new List<GameObject>();
+    private readonly List<GameObject> activeStations = new List<GameObject>();
+
+    private float nextSegmentZ;
+    private float nextStationZ;
+    private int stationCounter;
 
     void Start()
     {
@@ -73,20 +72,32 @@ public class ParkourTrainingSpawner : MonoBehaviour
 
     public void ResetLevel()
     {
-        for (int i = activeRoofs.Count - 1; i >= 0; i--)
+        for (int i = activeSegments.Count - 1; i >= 0; i--)
         {
-            if (activeRoofs[i] != null) Destroy(activeRoofs[i]);
+            if (activeSegments[i] != null) Destroy(activeSegments[i]);
         }
-        activeRoofs.Clear();
+        activeSegments.Clear();
 
-        roofCounter = 0;
-        float startZ = playerRunner != null ? playerRunner.transform.position.z - 6f : -6f;
-        currentRoofY = playerRunner != null ? playerRunner.transform.position.y : 0f;
+        for (int i = activeStations.Count - 1; i >= 0; i--)
+        {
+            if (activeStations[i] != null) Destroy(activeStations[i]);
+        }
+        activeStations.Clear();
 
-        // First white roof directly under the player
-        float firstLen = 20f;
-        SpawnWhiteRoof(startZ, firstLen, currentRoofY, "WhiteRoof_Start");
-        nextRoofZ = startZ + firstLen;
+        stationCounter = 0;
+        float playerZ = playerRunner != null ? playerRunner.transform.position.z : 0f;
+
+        if (startingSegment != null)
+        {
+            startingSegment.gameObject.SetActive(true);
+            nextSegmentZ = GetSegmentEndZ(startingSegment);
+        }
+        else
+        {
+            nextSegmentZ = playerZ;
+        }
+
+        nextStationZ = playerZ + firstStationZ;
     }
 
     void Update()
@@ -94,153 +105,113 @@ public class ParkourTrainingSpawner : MonoBehaviour
         if (playerRunner == null) return;
         float playerZ = playerRunner.transform.position.z;
 
-        while (nextRoofZ < playerZ + spawnAhead)
+        if (segmentPrefabs != null && segmentPrefabs.Length > 0)
         {
-            SpawnNextTransition();
+            while (nextSegmentZ < playerZ + spawnAhead)
+            {
+                GameObject prefab = segmentPrefabs[Random.Range(0, segmentPrefabs.Length)];
+                if (prefab == null) break;
+
+                GameObject seg = Instantiate(prefab, new Vector3(0f, 0f, nextSegmentZ), Quaternion.identity, transform);
+                activeSegments.Add(seg);
+                nextSegmentZ = GetSegmentEndZ(seg.transform);
+            }
         }
 
-        for (int i = activeRoofs.Count - 1; i >= 0; i--)
+        while (nextStationZ < playerZ + spawnAhead)
         {
-            if (activeRoofs[i] == null)
+            ParkourStationType stationType = (ParkourStationType)(stationCounter % 3);
+            SpawnStation(stationType, nextStationZ);
+            stationCounter++;
+            nextStationZ += Random.Range(minStationGap, maxStationGap);
+        }
+
+        for (int i = activeSegments.Count - 1; i >= 0; i--)
+        {
+            if (activeSegments[i] == null) { activeSegments.RemoveAt(i); continue; }
+            if (GetSegmentEndZ(activeSegments[i].transform) < playerZ - 40f)
             {
-                activeRoofs.RemoveAt(i);
-                continue;
+                Destroy(activeSegments[i]);
+                activeSegments.RemoveAt(i);
             }
-            if (activeRoofs[i].transform.position.z < playerZ - despawnBehind)
+        }
+
+        for (int i = activeStations.Count - 1; i >= 0; i--)
+        {
+            if (activeStations[i] == null) { activeStations.RemoveAt(i); continue; }
+            if (activeStations[i].transform.position.z < playerZ - despawnBehind)
             {
-                Destroy(activeRoofs[i]);
-                activeRoofs.RemoveAt(i);
+                Destroy(activeStations[i]);
+                activeStations.RemoveAt(i);
             }
         }
     }
 
-    void SpawnNextTransition()
+    float GetSegmentEndZ(Transform target)
     {
-        roofCounter++;
-        ParkourStationType type = PickNextType();
-        float roofLen = Random.Range(minRoofLength, maxRoofLength);
+        Transform endpoint = target.Find("Endpoint");
+        return endpoint != null ? endpoint.position.z : target.position.z + defaultSegmentLength;
+    }
+
+    void SpawnStation(ParkourStationType type, float zPos)
+    {
+        float laneW = playerRunner != null ? playerRunner.laneWidth : 2.6f;
+        int lane = Random.Range(-1, 2);
+        float xPos = lane * laneW;
+
+        GameObject root = new GameObject($"ParkourStation_{type}_{stationCounter}");
+        root.transform.SetParent(transform, true);
+        root.transform.position = new Vector3(xPos, 0f, zPos);
 
         switch (type)
         {
-            case ParkourStationType.LowToHighClimb:
-            {
-                float targetY = currentRoofY + climbStepUp;
-                float roofStartZ = nextRoofZ + climbGap;
-                float roofEndZ = roofStartZ + roofLen;
-
-                GameObject roof = SpawnWhiteRoof(roofStartZ, roofLen, targetY, $"WhiteRoof_Climb_{roofCounter}");
-
-                // Climb trigger right at the front lip of the higher white roof
-                CreateZone(
-                    roof.transform,
-                    "ClimbZone",
-                    new Vector3(0f, (targetY - 0.5f), roofStartZ - 0.8f),
-                    new Vector3(roofWidth * 0.95f, climbStepUp + 1.2f, 2.2f),
-                    ParkourActionType.FreehangClimb,
-                    targetY,
-                    roofEndZ
-                );
-
-                currentRoofY = targetY;
-                nextRoofZ = roofEndZ;
-                break;
-            }
-
             case ParkourStationType.HighToLowRoll:
-            {
-                float targetY = Mathf.Max(minRoofHeight, currentRoofY - rollStepDown);
-                float roofStartZ = nextRoofZ + rollGap;
-                float roofEndZ = roofStartZ + roofLen;
-
-                GameObject roof = SpawnWhiteRoof(roofStartZ, roofLen, targetY, $"WhiteRoof_Roll_{roofCounter}");
-
-                // Roll trigger on the landing edge of the lower white roof
-                CreateZone(
-                    roof.transform,
-                    "RollZone",
-                    new Vector3(0f, targetY + 0.7f, roofStartZ + 1.8f),
-                    new Vector3(roofWidth * 0.95f, 2.4f, 3.6f),
-                    ParkourActionType.FallToRoll,
-                    targetY,
-                    roofEndZ
-                );
-
-                currentRoofY = targetY;
-                nextRoofZ = roofEndZ;
+                CreateBox(root.transform, "HighRoof", new Vector3(0f, highRoofHeight * 0.5f, -4f), new Vector3(laneW * 0.9f, highRoofHeight, 8f));
+                CreateBox(root.transform, "LowRoofLanding", new Vector3(0f, -0.5f, 5.5f), new Vector3(laneW * 0.9f, 1f, 9f));
+                CreateZone(root.transform, "RollZone", new Vector3(0f, 0.5f, 5.5f), new Vector3(laneW * 0.85f, 2f, 3.5f), ParkourActionType.FallToRoll, 0f, zPos + 10f);
                 break;
-            }
+
+            case ParkourStationType.LowToHighClimb:
+                // HigherRoof runs from local z = -0.5 to z = +8.5 (length 9, center +4)
+                float higherRoofCenterZ = 4f;
+                float higherRoofLength = 9f;
+                float worldRoofEndZ = zPos + higherRoofCenterZ + (higherRoofLength * 0.5f);
+
+                CreateBox(root.transform, "ApproachDeck", new Vector3(0f, -0.5f, -4f), new Vector3(laneW * 0.9f, 1f, 7f));
+                CreateBox(root.transform, "HigherRoof", new Vector3(0f, climbRoofHeight * 0.5f, higherRoofCenterZ), new Vector3(laneW * 0.9f, climbRoofHeight, higherRoofLength));
+                CreateZone(root.transform, "ClimbZone", new Vector3(0f, climbRoofHeight * 0.5f, -1.2f), new Vector3(laneW * 0.85f, climbRoofHeight + 0.5f, 2.0f), ParkourActionType.FreehangClimb, climbRoofHeight, worldRoofEndZ);
+                break;
 
             case ParkourStationType.BoxGapVault:
-            default:
-            {
-                float targetY = currentRoofY;
-                float roofStartZ = nextRoofZ + vaultGap;
-                float roofEndZ = roofStartZ + roofLen;
-
-                GameObject roof = SpawnWhiteRoof(roofStartZ, roofLen, targetY, $"WhiteRoof_Vault_{roofCounter}");
-
-                // Vault trigger at the seam between the two connected white roofs
-                CreateZone(
-                    roof.transform,
-                    "VaultZone",
-                    new Vector3(0f, targetY + 0.8f, nextRoofZ - 0.4f),
-                    new Vector3(roofWidth * 0.95f, 2.2f, 2.2f),
-                    ParkourActionType.VaultOverBox,
-                    targetY,
-                    roofEndZ
-                );
-
-                currentRoofY = targetY;
-                nextRoofZ = roofEndZ;
+                float halfGap = boxGapWidth * 0.5f;
+                CreateBox(root.transform, "BuildingLeftZ", new Vector3(0f, -0.5f, -4.5f - halfGap), new Vector3(laneW * 0.9f, 1f, 9f));
+                CreateBox(root.transform, "BuildingRightZ", new Vector3(0f, -0.5f, 4.5f + halfGap), new Vector3(laneW * 0.9f, 1f, 9f));
+                CreateBox(root.transform, "VaultBox", new Vector3(0f, 0.45f, -halfGap - 0.35f), new Vector3(laneW * 0.75f, 0.9f, 0.9f));
+                CreateZone(root.transform, "VaultZone", new Vector3(0f, 0.75f, -halfGap - 0.6f), new Vector3(laneW * 0.85f, 2f, 2.2f), ParkourActionType.VaultOverBox, 0f, zPos + 10f);
                 break;
-            }
         }
+
+        activeStations.Add(root);
     }
 
-    ParkourStationType PickNextType()
+    void CreateBox(Transform parent, string objName, Vector3 localPos, Vector3 scale)
     {
-        if (currentRoofY <= minRoofHeight + 0.1f)
-            return (Random.value > 0.35f) ? ParkourStationType.LowToHighClimb : ParkourStationType.BoxGapVault;
-
-        if (currentRoofY >= maxRoofHeight - 0.1f)
-            return (Random.value > 0.35f) ? ParkourStationType.HighToLowRoll : ParkourStationType.BoxGapVault;
-
-        return (ParkourStationType)Random.Range(0, 3);
+        GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        box.name = objName;
+        box.transform.SetParent(parent, false);
+        box.transform.localPosition = localPos;
+        box.transform.localScale = scale;
     }
 
-    GameObject SpawnWhiteRoof(float startZ, float length, float topY, string objName)
-    {
-        GameObject roof;
-        if (roofDeckPrefab != null)
-        {
-            roof = Instantiate(roofDeckPrefab, transform);
-        }
-        else
-        {
-            roof = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            roof.transform.SetParent(transform, true);
-            Renderer rend = roof.GetComponent<Renderer>();
-            if (rend != null)
-                rend.material.color = Color.white;
-        }
-
-        roof.name = objName;
-        roof.transform.position = new Vector3(0f, topY - (roofThickness * 0.5f), startZ + (length * 0.5f));
-        roof.transform.localScale = new Vector3(roofWidth, roofThickness, length);
-
-        activeRoofs.Add(roof);
-        return roof;
-    }
-
-    void CreateZone(Transform parent, string objName, Vector3 worldPos, Vector3 worldSize, ParkourActionType action, float targetY, float endZ)
+    void CreateZone(Transform parent, string objName, Vector3 localPos, Vector3 size, ParkourActionType action, float targetY, float endZ)
     {
         GameObject zoneObj = new GameObject(objName);
-        zoneObj.transform.position = worldPos;
-        zoneObj.transform.SetParent(transform, true);
+        zoneObj.transform.SetParent(parent, false);
+        zoneObj.transform.localPosition = localPos;
 
         BoxCollider col = zoneObj.AddComponent<BoxCollider>();
         col.isTrigger = true;
-        col.size = worldSize;
+        col.size = size;
 
         ParkourZone zone = zoneObj.AddComponent<ParkourZone>();
         zone.actionType = action;
@@ -251,7 +222,6 @@ public class ParkourTrainingSpawner : MonoBehaviour
         zone.vaultBoostZ = vaultBoostZ;
         zone.vaultBoostY = vaultBoostY;
         zone.vaultDuration = vaultDuration;
-
-        activeRoofs.Add(zoneObj);
     }
 }
+
