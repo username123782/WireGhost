@@ -38,7 +38,7 @@ public static class DumpObstaclesSettings
 
             var pz = child.GetComponent<ParkourZone>();
             if (pz != null)
-                sb.AppendLine($"  ParkourZone: actionType={pz.actionType} useQTE={pz.useQTE}");
+                sb.AppendLine($"  ParkourZone: actionType={pz.actionType}");
         }
 
         Debug.Log(sb.ToString());

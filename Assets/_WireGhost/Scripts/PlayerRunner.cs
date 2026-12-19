@@ -28,9 +28,10 @@ public class PlayerRunner : MonoBehaviour
     [Header("Parkour Detection")]
     public float rollDropHeight = 2.0f;
 
-    [Header("Parkour / QTE Sync")]
-    [Tooltip("Freeze the runner at the launch point while the QTE is open, so the action always starts exactly at the obstacle edge.")]
-    public bool holdDuringQTE = true;
+    [Header("Parkour")]
+    [Tooltip("Gap jumps (roof to lower roof) fire automatically at the edge. Big gaps cannot be cleared with a normal jump.")]
+    public bool autoGapJump = true;
+    [Tooltip("Jump-up and barrier zones also jump for you. Off = you press Jump yourself.")]
     public bool enableAutoJump = false;
     [Tooltip("Upper limit for the animation speed used to fit a clip into a short movement. Lower = more natural, but the clip may still be playing after landing.")]
     public float maxParkourAnimSpeed = 2f;
@@ -89,11 +90,7 @@ public class PlayerRunner : MonoBehaviour
     private bool wasGrounded;
     private float fallStartY;
 
-    // Parkour / QTE sync state
-    private bool qteHolding;
-    private bool qteResolved;
-    private float qteHoldUntil;
-    private ParkourZone pendingZone;
+    // Parkour state
     private ParkourZone lastExecutedZone;
     private bool suppressFreeFall;
     private Coroutine fitRoutine;
@@ -136,10 +133,6 @@ public class PlayerRunner : MonoBehaviour
     void Update()
     {
         if (IsDead) return;
-
-        // QTE open or answered: launch exactly at the zone's launch point
-        if (pendingZone != null)
-            UpdatePendingZone();
 
         // 1. Invincibility flash after taking a hit
         if (invincibleTimer > 0f)
@@ -200,7 +193,7 @@ public class PlayerRunner : MonoBehaviour
         float targetX = currentLane * laneWidth;
         float deltaX = (targetX - transform.position.x) * laneSwitchSpeed;
 
-        if (!isClimbingLedge && !qteHolding)
+        if (!isClimbingLedge)
         {
             // 6. Gravity & fast-fall
             if (controller.isGrounded && verticalVelocity < 0f)
@@ -234,7 +227,7 @@ public class PlayerRunner : MonoBehaviour
     void Jump()
     {
         if (!controller.isGrounded) return;
-        if (IsSliding || isClimbingLedge || pendingZone != null) return;
+        if (IsSliding || isClimbingLedge) return;
 
         verticalVelocity = jumpForce;
         fallStartY = transform.position.y;
@@ -245,7 +238,7 @@ public class PlayerRunner : MonoBehaviour
 
     void TryStartSlide()
     {
-        if (IsSliding || slideCooldownTimer > 0f || pendingZone != null || isClimbingLedge) return;
+        if (IsSliding || slideCooldownTimer > 0f || isClimbingLedge) return;
 
         if (IsPunching) EndPunch();
 
@@ -265,7 +258,7 @@ public class PlayerRunner : MonoBehaviour
 
     void TryStartPunch()
     {
-        if (IsPunching || punchCooldownTimer > 0f || IsSliding || pendingZone != null || isClimbingLedge) return;
+        if (IsPunching || punchCooldownTimer > 0f || IsSliding || isClimbingLedge) return;
 
         IsPunching = true;
         punchTimer = punchDuration;
@@ -396,19 +389,10 @@ public class PlayerRunner : MonoBehaviour
         if (fitRoutine != null) StopCoroutine(fitRoutine);
         fitRoutine = null;
         isClimbingLedge = false;
-        qteHolding = false;
-        qteResolved = false;
-        pendingZone = null;
         lastExecutedZone = null;
         suppressFreeFall = false;
         rollArmed = false;
         lastRollTriggerTime = -10f;
-
-        if (ParkourQTEController.Instance != null)
-            ParkourQTEController.Instance.CancelQTE();
-
-        foreach (ParkourZone z in FindObjectsByType<ParkourZone>(FindObjectsSortMode.None))
-            z.ResetZone();
 
         if (animator != null)
         {
@@ -456,7 +440,7 @@ public class PlayerRunner : MonoBehaviour
         {
             float animSpeedMult = Mathf.Clamp(forwardSpeed / runAnimReferenceSpeed, minRunAnimSpeed, maxRunAnimSpeed);
 
-            animator.SetFloat(AnimSpeed, qteHolding ? 0f : 6f);
+            animator.SetFloat(AnimSpeed, 6f);
             animator.SetFloat(AnimMotionSpeed, animSpeedMult);
             animator.SetBool(AnimGrounded, grounded);
             animator.SetBool(AnimSlide, IsSliding);
@@ -524,63 +508,13 @@ public class PlayerRunner : MonoBehaviour
         ParkourZone zone = other.GetComponent<ParkourZone>();
         if (zone == null || animator == null) return;
 
-        if (!enableAutoJump) return;
-        if (zone.UsesQTE && ParkourQTEController.Instance != null)
-        {
-            // ParkourZone opens the QTE and calls OnQTEStarted(); the action runs at the zone launch point (UpdatePendingZone).
-            Debug.Log($"[QTE] Holding auto-jump on {zone.name} until button pressed.");
-            return;
-        }
-
-        ExecuteParkourZone(zone);
-    }
-
-    // Called by ParkourZone once its QTE is actually open (the QTE opens before the launch point).
-    public void OnQTEStarted(ParkourZone zone)
-    {
-        if (IsDead || zone == null) return;
-        pendingZone = zone;
-        qteResolved = false;
-        qteHolding = false;
-        float qteTime = ParkourQTEController.Instance != null ? ParkourQTEController.Instance.qteRealDuration : 1.8f;
-        qteHoldUntil = Time.unscaledTime + qteTime + 0.75f;   // failsafe if the callback never arrives
-    }
-
-    public void OnParkourQTESuccess(ParkourZone zone) { FinishQTE(zone); }
-    public void OnParkourQTEFail(ParkourZone zone) { FinishQTE(zone); }
-
-    void FinishQTE(ParkourZone zone)
-    {
-        if (IsDead || zone == null || animator == null) return;
-        if (pendingZone == zone)
-        {
-            if (holdDuringQTE)
-            {
-                qteResolved = true;      // UpdatePendingZone() launches it when the runner reaches the launch point
-                return;
-            }
-            pendingZone = null;
-        }
-        ExecuteParkourZone(zone);
-    }
-
-    void UpdatePendingZone()
-    {
-        if (Time.unscaledTime > qteHoldUntil) qteResolved = true;
-
-        bool atLaunch = transform.position.z >= pendingZone.LaunchZ;
-        if (qteResolved && atLaunch)
-        {
-            ParkourZone z = pendingZone;
-            pendingZone = null;
-            qteHolding = false;
-            qteResolved = false;
-            ExecuteParkourZone(z);
-        }
-        else if (!qteResolved && atLaunch && holdDuringQTE)
-        {
-            qteHolding = true;           // reached the launch point before the QTE was answered: wait here
-        }
+        // Climb and roll always trigger by themselves; jumps depend on the assist settings.
+        bool auto = zone.actionType == ParkourActionType.FreehangClimb
+                 || zone.actionType == ParkourActionType.FallToRoll
+                 || (zone.actionType == ParkourActionType.GapJump && autoGapJump)
+                 || enableAutoJump;
+        if (auto)
+            ExecuteParkourZone(zone);
     }
 
     // Starts a parkour movement routine. If stateName is given, the Animator state's speed is
@@ -644,16 +578,13 @@ public class PlayerRunner : MonoBehaviour
 
     void ExecuteParkourZone(ParkourZone zone)
     {
-        if (zone == lastExecutedZone) return;   // QTE callback + failsafe must not fire the action twice
+        if (zone == lastExecutedZone) return;   // never fire the same zone twice
         lastExecutedZone = zone;
 
         switch (zone.actionType)
         {
             case ParkourActionType.FreehangClimb:
                 if (isClimbingLedge) break;
-                pendingZone = null;
-                qteHolding = false;
-                qteResolved = false;
                 verticalVelocity = 0f;
                 animator.SetBool(AnimJump, false);
                 animator.ResetTrigger(AnimLedgeGrab);
@@ -808,6 +739,3 @@ public class PlayerRunner : MonoBehaviour
         activeParkourRoutine = null;
     }
 }
-
-
-

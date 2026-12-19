@@ -16,82 +16,6 @@ public class ParkourZone : MonoBehaviour
 {
     public ParkourActionType actionType;
 
-    public bool useQTE = true;
-    private bool qteTriggered = false;
-
-    // The roll is driven by the landing itself, so a roll zone never opens a QTE.
-    public bool UsesQTE => useQTE && actionType == ParkourActionType.FallToRoll;
-
-    // Called by PlayerRunner on respawn so scene-placed zones work again on the next run.
-    public void ResetZone() { qteTriggered = false; }
-
-    [Header("QTE timing")]
-    [Tooltip("The QTE opens this many metres BEFORE the launch point. The jump/vault itself still starts exactly at the launch point.")]
-    public float qteLeadDistance = 5.0f;
-
-    const float LaunchLeadIn = 0.28f;   // capsule radius: launch when the capsule would first touch the original zone
-    private float launchZ = float.NegativeInfinity;
-    private bool leadApplied;
-
-    // World Z where the action starts. -infinity = start as soon as the QTE is answered.
-    public float LaunchZ => launchZ;
-
-    void Start()
-    {
-        if (leadApplied) return;
-        leadApplied = true;
-
-        bool leads = actionType == ParkourActionType.GapJump
-                  || actionType == ParkourActionType.JumpUpOnto
-                  || actionType == ParkourActionType.BarrierVault;
-        BoxCollider bc = GetComponent<BoxCollider>();
-        if (!leads || qteLeadDistance <= 0f || bc == null) return;
-
-        // Launch point = start of the original (short) zone. Then stretch the zone backwards so the QTE opens earlier.
-        launchZ = transform.TransformPoint(bc.center + new Vector3(0f, 0f, -bc.size.z * 0.5f)).z - LaunchLeadIn;
-        float lead = qteLeadDistance / Mathf.Max(0.0001f, Mathf.Abs(transform.lossyScale.z));
-        bc.size = new Vector3(bc.size.x, bc.size.y, bc.size.z + lead);
-        bc.center = bc.center + new Vector3(0f, 0f, -lead * 0.5f);
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (!UsesQTE || qteTriggered) return;
-
-        // Match player even if the collider is on a child object or not tagged "Player"
-        var runner = other.GetComponentInParent<PlayerRunner>();
-        if (runner == null && !other.CompareTag("Player") && !other.name.Contains("Kyle")) return;
-
-        qteTriggered = true;
-        Debug.Log($"[QTE] Zone triggered: {name} ({actionType}) by {other.name}");
-
-        if (ParkourQTEController.Instance == null)
-        {
-            Debug.LogError("[QTE] ParkourQTEController.Instance is NULL! Add ParkourQTEController to the scene.");
-            return;
-        }
-
-        bool started = ParkourQTEController.Instance.StartQTE(
-            onSuccess: () =>
-            {
-                Debug.Log($"[QTE] Success on {actionType} ({name})");
-                if (runner != null)
-                    runner.SendMessage("OnParkourQTESuccess", this, SendMessageOptions.DontRequireReceiver);
-            },
-            onFail: () =>
-            {
-                Debug.Log($"[QTE] Missed on {actionType} ({name})");
-                if (runner != null)
-                    runner.SendMessage("OnParkourQTEFail", this, SendMessageOptions.DontRequireReceiver);
-            }
-        );
-
-        if (runner == null) return;
-        if (started)
-            runner.OnQTEStarted(this);          // runner launches at LaunchZ once the QTE is answered
-        else
-            runner.OnParkourQTEFail(this);      // QTE could not open -> just perform the action
-    }
     public float climbTargetY = 2.0f;
     public float climbEndZ = 8.5f;
     public float climbDuration = 0.42f;
@@ -160,9 +84,9 @@ public class ParkourTrainingSpawner : MonoBehaviour
 
     [Header("Drop: high jump down across a gap, then roll")]
     public float dropHeight = 3f;
-    public float dropGap = 9.0f;
-    public float dropBoostY = 12.0f;
-    public float dropFlightTime = 1.15f;
+    public float dropGap = 11.5f;
+    public float dropBoostY = 13.0f;
+    public float dropFlightTime = 1.19f;
     public float dropLowRoofLength = 26f;
 
     [Header("Hang: jump up to a higher roof and climb")]
@@ -387,7 +311,6 @@ public class ParkourTrainingSpawner : MonoBehaviour
                     jump.vaultDuration = dropFlightTime;
 
                     ParkourZone roll = AddZone(t, "RollZone", far + 1f, far + dropLowRoofLength - 1f, lowTop - 0.5f, lowTop + 1.2f, ParkourActionType.FallToRoll, 0f, 0f);
-                    roll.useQTE = true;
 
                     length = far + dropLowRoofLength;
                     deltaY = -dropHeight;
@@ -410,7 +333,6 @@ public class ParkourTrainingSpawner : MonoBehaviour
                                                 ParkourActionType.FreehangClimb, baseY + hangRoofHeight, z0 + wall + hangRunAcross);
                     climb.climbDuration = hangClimbDuration;
                     climb.climbForwardClearance = hangForwardClearance;
-                    climb.useQTE = false;
 
                     length = wall + hangHighRoofLength;
                     deltaY = hangRoofHeight;
@@ -544,12 +466,3 @@ public class ParkourTrainingSpawner : MonoBehaviour
         return zone;
     }
 }
-
-
-
-
-
-
-
-
-

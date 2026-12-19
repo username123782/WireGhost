@@ -24,7 +24,7 @@ using UnityEngine;
 //  Re-running the tool rebuilds the chain. "Remove Multi-Roof Chain" restores your old flat roof.
 //  Put this file in:  Assets/_WireGhost/Editor/
 // =====================================================================================
-public static class BuildCP1RoofChain
+public static partial class BuildCP1RoofChain
 {
     const string ChainName = "RoofChain";
     const string PrefabFolder = "Assets/_WireGhost/Prefabs/CP1_Obstacles";
@@ -54,9 +54,9 @@ public static class BuildCP1RoofChain
 
     // ---- Parkour tuning (same values as ParkourTrainingSpawner) -------------------------------
     const float DropHeight = 3f;
-    const float DropGap = 9.0f;
-    const float DropBoostY = 12.0f;
-    const float DropFlightTime = 1.15f;
+    const float DropGap = 11.5f;
+    const float DropBoostY = 13.0f;
+    const float DropFlightTime = 1.19f;
 
     const float HangRoofHeight = 1.5f;
     const float HangGap = 0f;
@@ -216,7 +216,6 @@ public static class BuildCP1RoofChain
                         jump.vaultDuration = DropFlightTime;
 
                         ParkourZone roll = AddZone(t, "RollZone", far + 1f, far + s.after - 1f, lowTop - 0.5f, lowTop + 1.2f, ParkourActionType.FallToRoll, 0f, 0f);
-                        roll.useQTE = false;
 
                         length = far + s.after;
                         deltaY = -DropHeight;
@@ -235,7 +234,6 @@ public static class BuildCP1RoofChain
                         jump.vaultBoostY = HangBoostY;
                         jump.vaultBoostZ = 0f;
                         jump.vaultDuration = HangJumpTime;
-                        jump.qteLeadDistance = 5.0f;
 
                         ParkourZone climb = AddZone(t, "ClimbZone", wall - 0.7f, wall - 0.1f, -1f, HangRoofHeight + 0.5f,
                                                     ParkourActionType.FreehangClimb,
@@ -243,7 +241,6 @@ public static class BuildCP1RoofChain
                                                     t.position.z + wall + HangRunAcross);
                         climb.climbDuration = HangClimbDuration;
                         climb.climbForwardClearance = HangForwardClearance;
-                        climb.useQTE = false;
 
                         length = wall + s.after;
                         deltaY = HangRoofHeight;
@@ -530,12 +527,3 @@ public static class BuildCP1RoofChain
         return m;
     }
 }
-
-
-
-
-
-
-
-
-
