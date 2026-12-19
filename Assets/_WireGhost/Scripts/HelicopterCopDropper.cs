@@ -10,7 +10,9 @@ public class HelicopterCopDropper : MonoBehaviour
 
     [Header("Flight & Positioning")]
     public float leadDistanceZ = 34f;
-    public float hoverHeight = 9.5f;
+    public float hoverHeight = 4.5f;
+    [Tooltip("Extra offset applied on top of hoverHeight (negative lowers the helicopter)")]
+    public float heightOffset = 0f;
     public float laneFollowLerp = 3.5f;
     public float rotorSpinSpeed = 1400f;
 
@@ -29,7 +31,15 @@ public class HelicopterCopDropper : MonoBehaviour
             player = FindFirstObjectByType<PlayerRunner>();
 
         if (player != null)
+        {
             laneWidth = player.laneWidth;
+
+            // Snap to the target hover height immediately on Play
+            Vector3 startPos = transform.position;
+            startPos.y = player.transform.position.y + hoverHeight + heightOffset;
+            startPos.z = player.transform.position.z + leadDistanceZ;
+            transform.position = startPos;
+        }
 
         dropTimer = dropInterval;
         PickNextLane();
@@ -51,7 +61,7 @@ public class HelicopterCopDropper : MonoBehaviour
 
         // Fly ahead of the player and align over the chosen drop lane
         float desiredX = targetDropLane * laneWidth;
-        float desiredY = player.transform.position.y + hoverHeight;
+        float desiredY = player.transform.position.y + hoverHeight + heightOffset;
         float desiredZ = player.transform.position.z + leadDistanceZ;
 
         Vector3 current = transform.position;

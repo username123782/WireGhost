@@ -1,10 +1,12 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerRunner : MonoBehaviour
 {
+    public bool isClimbingLedge = false;
     [Header("Movement & Lanes")]
     public float forwardSpeed = 11f;
     public float maxSpeed = 24f;
@@ -12,10 +14,19 @@ public class PlayerRunner : MonoBehaviour
     public float laneWidth = 2.6f;
     public float laneSwitchSpeed = 14f;
 
+    [Header("Run Animation Sync")]
+    public float runAnimReferenceSpeed = 14f; // Higher = slower leg cycle at the same speed
+    public float minRunAnimSpeed = 0.75f;
+    public float maxRunAnimSpeed = 1.35f;
+
     [Header("Jump & Gravity")]
     public float jumpForce = 9.2f;
     public float gravity = -26f;
     public float fastFallGravityMultiplier = 2.2f;
+
+    [Header("Parkour Detection")]
+    public float rollDropHeight = 2.0f;
+    public float parkourCheckDistance = 2.8f;
 
     [Header("Slide Timing & Cooldown")]
     public float slideDuration = 0.62f;
@@ -31,6 +42,7 @@ public class PlayerRunner : MonoBehaviour
     [Header("Health (Ready for Boss Fight Healthbar)")]
     public int maxHealth = 3;
     public float invincibleTime = 1.2f;
+    public float respawnDelay = 1.6f;
     public UnityEvent<int, int> onHealthChanged; // (currentHealth, maxHealth)
 
     [Header("Visual Lean & Slide Alignment")]
@@ -61,6 +73,9 @@ public class PlayerRunner : MonoBehaviour
     private float score;
     private float currentRoll;
 
+    private bool wasGrounded;
+    private float fallStartY;
+
     private static readonly int AnimSpeed = Animator.StringToHash("Speed");
     private static readonly int AnimGrounded = Animator.StringToHash("Grounded");
     private static readonly int AnimJump = Animator.StringToHash("Jump");
@@ -68,6 +83,10 @@ public class PlayerRunner : MonoBehaviour
     private static readonly int AnimMotionSpeed = Animator.StringToHash("MotionSpeed");
     private static readonly int AnimSlide = Animator.StringToHash("Slide");
     private static readonly int AnimPunch = Animator.StringToHash("Punch");
+    private static readonly int AnimDie = Animator.StringToHash("Die");
+    private static readonly int AnimLandRoll = Animator.StringToHash("LandRoll");
+    private static readonly int AnimHighJump = Animator.StringToHash("HighJump");
+    private static readonly int AnimLedgeGrab = Animator.StringToHash("LedgeGrab");
 
     void Awake()
     {
@@ -82,6 +101,8 @@ public class PlayerRunner : MonoBehaviour
         startPosition = transform.position;
         initialForwardSpeed = forwardSpeed;
         Health = maxHealth;
+        wasGrounded = controller.isGrounded;
+        fallStartY = transform.position.y;
     }
 
     void Start()
@@ -149,24 +170,28 @@ public class PlayerRunner : MonoBehaviour
                 EndPunch();
         }
 
-        // 6. Gravity & fast-fall
-        if (controller.isGrounded && verticalVelocity < 0f)
-        {
-            verticalVelocity = -2f;
-        }
-        else
-        {
-            float gravMult = (IsSliding && verticalVelocity < 0f) ? fastFallGravityMultiplier : 1f;
-            verticalVelocity += gravity * gravMult * Time.deltaTime;
-        }
-
-        // 7. Move forward & across lanes
         float targetX = currentLane * laneWidth;
         float deltaX = (targetX - transform.position.x) * laneSwitchSpeed;
-        Vector3 move = new Vector3(deltaX, verticalVelocity, forwardSpeed);
-        controller.Move(move * Time.deltaTime);
 
-        // 8. Drive Animator & visual lean
+        if (!isClimbingLedge)
+        {
+            // 6. Gravity & fast-fall
+            if (controller.isGrounded && verticalVelocity < 0f)
+            {
+                verticalVelocity = -2f;
+            }
+            else
+            {
+                float gravMult = (IsSliding && verticalVelocity < 0f) ? fastFallGravityMultiplier : 1f;
+                verticalVelocity += gravity * gravMult * Time.deltaTime;
+            }
+
+            // 7. Move forward & across lanes
+            Vector3 move = new Vector3(deltaX, verticalVelocity, forwardSpeed);
+            controller.Move(move * Time.deltaTime);
+        }
+
+        // 8. Drive Animator, drop-roll detection & visual lean
         UpdateAnimationsAndPose(targetX - transform.position.x);
 
         // 9. Fall check -> Respawn from the beginning
@@ -185,8 +210,30 @@ public class PlayerRunner : MonoBehaviour
         if (IsSliding) return;
 
         verticalVelocity = jumpForce;
+        fallStartY = transform.position.y;
+
         if (animator != null)
-            animator.SetBool(AnimJump, true);
+        {
+            // Check for a higher obstacle / ledge ahead
+            Vector3 chestOrigin = transform.position + Vector3.up * 0.9f;
+            Vector3 highOrigin = transform.position + Vector3.up * 1.9f;
+
+            bool blockedLow = Physics.Raycast(chestOrigin, Vector3.forward, parkourCheckDistance);
+            bool blockedHigh = Physics.Raycast(highOrigin, Vector3.forward, parkourCheckDistance);
+
+            if (blockedLow && !blockedHigh)
+            {
+                animator.SetTrigger(AnimHighJump);
+            }
+            else if (blockedLow && blockedHigh)
+            {
+                animator.SetTrigger(AnimLedgeGrab);
+            }
+            else
+            {
+                animator.SetBool(AnimJump, true);
+            }
+        }
     }
 
     void TryStartSlide()
@@ -249,7 +296,25 @@ public class PlayerRunner : MonoBehaviour
         Debug.Log($"Hit! Health: {Health}/{maxHealth}");
 
         if (Health <= 0)
-            Respawn();
+            StartCoroutine(DieAndRespawn());
+    }
+
+    IEnumerator DieAndRespawn()
+    {
+        IsDead = true;
+        SetRenderersVisible(true);
+
+        if (IsSliding) EndSlide();
+        if (IsPunching) EndPunch();
+
+        if (animator != null)
+        {
+            animator.SetFloat(AnimSpeed, 0f);
+            animator.SetTrigger(AnimDie);
+        }
+
+        yield return new WaitForSeconds(respawnDelay);
+        Respawn();
     }
 
     public void Respawn()
@@ -276,15 +341,23 @@ public class PlayerRunner : MonoBehaviour
         score = 0f;
         Health = maxHealth;
         IsDead = false;
+        wasGrounded = true;
+        fallStartY = startPosition.y;
 
         onHealthChanged?.Invoke(Health, maxHealth);
 
         if (animator != null)
         {
+            animator.ResetTrigger(AnimDie);
+            animator.ResetTrigger(AnimPunch);
+            animator.ResetTrigger(AnimLandRoll);
+            animator.ResetTrigger(AnimHighJump);
+            animator.ResetTrigger(AnimLedgeGrab);
             animator.SetBool(AnimSlide, false);
             animator.SetBool(AnimJump, false);
             animator.SetBool(AnimFreeFall, false);
             animator.SetFloat(AnimSpeed, 6f);
+            animator.Play("Idle Walk Run Blend", 0, 0f);
         }
 
         if (spawner == null)
@@ -305,11 +378,33 @@ public class PlayerRunner : MonoBehaviour
 
     void UpdateAnimationsAndPose(float xError)
     {
+        bool grounded = controller.isGrounded;
+
+        if (!grounded && wasGrounded)
+        {
+            fallStartY = transform.position.y;
+        }
+        else if (grounded && !wasGrounded)
+        {
+            float dropDist = fallStartY - transform.position.y;
+            if (dropDist >= rollDropHeight && !IsSliding && !IsPunching && animator != null)
+            {
+                animator.SetTrigger(AnimLandRoll);
+            }
+        }
+        else if (!grounded && transform.position.y > fallStartY)
+        {
+            fallStartY = transform.position.y;
+        }
+
+        wasGrounded = grounded;
+
         if (animator != null)
         {
-            bool grounded = controller.isGrounded;
+            float animSpeedMult = Mathf.Clamp(forwardSpeed / runAnimReferenceSpeed, minRunAnimSpeed, maxRunAnimSpeed);
+
             animator.SetFloat(AnimSpeed, 6f);
-            animator.SetFloat(AnimMotionSpeed, 1f);
+            animator.SetFloat(AnimMotionSpeed, animSpeedMult);
             animator.SetBool(AnimGrounded, grounded);
             animator.SetBool(AnimSlide, IsSliding);
 
@@ -330,6 +425,11 @@ public class PlayerRunner : MonoBehaviour
     {
         if (visualModel != null)
         {
+            // Keep the mesh dead-center on the lane line
+            Vector3 lp = visualModel.localPosition;
+            lp.x = 0f;
+            visualModel.localPosition = lp;
+
             float yaw = IsSliding ? slideYawOffset : 0f;
             visualModel.localRotation = Quaternion.Euler(0f, yaw, currentRoll);
         }
@@ -338,4 +438,106 @@ public class PlayerRunner : MonoBehaviour
     public void OnFootstep(AnimationEvent animationEvent) { }
 
     public void OnLand(AnimationEvent animationEvent) { }
+
+    private float lastRollTriggerTime = -10f;
+    private Coroutine activeParkourRoutine;
+
+    void OnTriggerEnter(Collider other)
+    {
+        ParkourZone zone = other.GetComponent<ParkourZone>();
+        if (zone == null || animator == null || IsDead) return;
+
+        switch (zone.actionType)
+        {
+            case ParkourActionType.FreehangClimb:
+                animator.ResetTrigger(AnimLedgeGrab);
+                animator.SetTrigger(AnimLedgeGrab);
+                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine);
+                activeParkourRoutine = StartCoroutine(ClimbLedgeRoutine(
+                    zone.climbTargetY + 0.05f,
+                    zone.climbEndZ,
+                    zone.climbDuration,
+                    zone.climbForwardClearance));
+                break;
+
+            case ParkourActionType.VaultOverBox:
+                animator.ResetTrigger(AnimHighJump);
+                animator.SetTrigger(AnimHighJump);
+                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine);
+                activeParkourRoutine = StartCoroutine(VaultOverBoxRoutine(
+                    zone.vaultBoostY,
+                    zone.vaultBoostZ,
+                    zone.vaultDuration));
+                break;
+
+            case ParkourActionType.FallToRoll:
+                if (!IsSliding && !IsPunching && Time.time - lastRollTriggerTime > 0.6f)
+                {
+                    lastRollTriggerTime = Time.time;
+                    animator.ResetTrigger(AnimLandRoll);
+                    animator.SetTrigger(AnimLandRoll);
+                }
+                break;
+        }
+    }
+
+        IEnumerator ClimbLedgeRoutine(float targetY, float endZ, float duration, float forwardClearance)
+    {
+        isClimbingLedge = true;
+        float startY = transform.position.y;
+        float deckY = Mathf.Max(startY, targetY) + 0.12f;
+        float elapsed = 0f;
+        float climbForwardPerSec = forwardClearance / Mathf.Max(0.15f, duration);
+
+        // Stage 1: Lift up past the ledge lip first so CharacterController doesn't snag on the front face
+        while (elapsed < duration && !IsDead)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / Mathf.Max(0.15f, duration));
+            float smoothT = t * t * (3f - 2f * t);
+
+            float desiredY = Mathf.Lerp(startY, deckY, smoothT);
+            float dy = desiredY - transform.position.y;
+            float dz = climbForwardPerSec * Time.deltaTime;
+
+            verticalVelocity = 0f;
+            controller.Move(new Vector3(0f, Mathf.Max(0f, dy), dz));
+            yield return null;
+        }
+
+        // Stage 2: Stay on top of the block until passing its back edge (endZ)
+        while (!IsDead && transform.position.z < endZ)
+        {
+            verticalVelocity = 0f;
+            float dyToDeck = deckY - transform.position.y;
+            float moveY = Mathf.Abs(dyToDeck) > 0.01f ? dyToDeck : 0f;
+            controller.Move(new Vector3(0f, moveY, forwardSpeed * Time.deltaTime));
+            yield return null;
+        }
+
+        // Stage 3: Crossed back edge -> release climb lock and drop right away
+        isClimbingLedge = false;
+        verticalVelocity = -5f;
+        activeParkourRoutine = null;
+    }
+
+    IEnumerator VaultOverBoxRoutine(float boostY, float forwardDist, float duration)
+    {
+        float elapsed = 0f;
+        float forwardPerSec = forwardDist / Mathf.Max(0.12f, duration);
+        verticalVelocity = Mathf.Max(verticalVelocity, boostY);
+
+        while (elapsed < duration && !IsDead)
+        {
+            elapsed += Time.deltaTime;
+            float dz = forwardPerSec * Time.deltaTime;
+            controller.Move(new Vector3(0f, Mathf.Max(0f, verticalVelocity * Time.deltaTime * 0.35f), dz));
+            yield return null;
+        }
+
+        activeParkourRoutine = null;
+    }
 }
+
+
+
