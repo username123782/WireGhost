@@ -1,28 +1,9 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-// =====================================================================================
-//  WireGhost > Dump > Prefab Sizes (to Desktop)
-//
-//  PowerShell cannot read the size of a 3D model, so this runs inside Unity instead.
-//  It measures every prefab in the packs we may use as obstacles, buildings and billboards
-//  and writes  Desktop\WG_prefab_sizes.txt  with:
-//      size (X x Y x Z in meters), how far the bottom sits below/above the pivot,
-//      colliders, root components, triangle count and a suggested role.
-//
-//  Role rules (the runner jumps ~1.6 m high and slides under ~0.85 m):
-//      JUMP        height 0.40 - 1.15 m   (can be hopped over)
-//      LANE BLOCK  height 1.60 - 3.20 m   (player must change lane)
-//      GRAY ZONE   height 1.15 - 1.60 m   (too tall to jump, too short to need a lane change)
-//      DECOR       under 0.40 m or over 3.2 m (use as set dressing, not as an obstacle)
-//  A SLIDE obstacle needs a gap to pass under, which a size cannot tell, so slide gates
-//  are marked "check by eye" when the prefab is wide and has a thin top.
-//
-//  Put this file in:  Assets/_WireGhost/Editor/
-// =====================================================================================
 public static class DumpPrefabSizes
 {
     static readonly string[] Folders =
@@ -59,7 +40,7 @@ public static class DumpPrefabSizes
         for (int i = 0; i < guids.Length; i++)
         {
             string p = AssetDatabase.GUIDToAssetPath(guids[i]);
-            if (p.Contains("Wheel")) continue;           // car wheels are separate prefabs
+            if (p.Contains("Wheel")) continue;
             paths.Add(p);
         }
         paths.Sort();
@@ -95,13 +76,11 @@ public static class DumpPrefabSizes
     static string Describe(string path, GameObject inst)
     {
         Renderer[] rends = inst.GetComponentsInChildren<Renderer>(true);
-        if (rends.Length == 0)
-            return path + " | no renderers";
+        if (rends.Length == 0) return path + " | no renderers";
 
         Bounds b = rends[0].bounds;
         for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
 
-        // triangles
         int tris = 0;
         MeshFilter[] mfs = inst.GetComponentsInChildren<MeshFilter>(true);
         for (int i = 0; i < mfs.Length; i++)
@@ -118,7 +97,6 @@ public static class DumpPrefabSizes
             for (int s = 0; s < m.subMeshCount; s++) tris += (int)(m.GetIndexCount(s) / 3);
         }
 
-        // colliders
         Collider[] cols = inst.GetComponentsInChildren<Collider>(true);
         int box = 0, mesh = 0, cap = 0, sph = 0, trig = 0;
         for (int i = 0; i < cols.Length; i++)
@@ -133,7 +111,6 @@ public static class DumpPrefabSizes
             ? "none"
             : "box" + box + " mesh" + mesh + " capsule" + cap + " sphere" + sph + (trig > 0 ? " (trigger" + trig + ")" : "");
 
-        // components on the root (besides Transform)
         Component[] comps = inst.GetComponents<Component>();
         List<string> names = new List<string>();
         for (int i = 0; i < comps.Length; i++)

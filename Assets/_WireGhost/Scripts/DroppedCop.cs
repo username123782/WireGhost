@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // Cop drops from the helicopter, lands, waits in a fighting stance,
 // jabs the player when he gets close, and dies instantly (falls backwards)
@@ -87,7 +87,7 @@ public class DroppedCop : MonoBehaviour
         despawnTimer -= Time.deltaTime;
         if (despawnTimer <= 0f)
         {
-            Destroy(gameObject);
+            // Disabled so cops do not vanish
             return;
         }
 
@@ -105,7 +105,7 @@ public class DroppedCop : MonoBehaviour
         // Despawn once well behind the player
         if (transform.position.z < player.transform.position.z - 12f)
         {
-            Destroy(gameObject);
+            // Disabled so cops stay for respawn
             return;
         }
 
@@ -190,3 +190,4 @@ public class DroppedCop : MonoBehaviour
         }
     }
 }
+
