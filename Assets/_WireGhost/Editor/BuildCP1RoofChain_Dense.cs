@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
@@ -8,15 +9,17 @@ public static partial class BuildCP1RoofChain
 {
     public const bool DenseMode = true;
     public const float DenseLevelLength = 5300f;
-    public const float DenseMinSameLaneGap = 9.0f;
-    public const float DenseCopClearanceZ = 14.0f;
+    public const float DenseMinSameLaneGap = 5.5f;
+    public const float DenseStationClearanceZ = 6.0f;
+    public const float DenseCopClearanceZ = 18.0f;
+    public const float DenseAcHeightScale = 0.65f;
 
     enum ObstacleKind { Barrier, Pipe, AC, Fence, Dish, Cop }
 
     readonly struct RouteStop
     {
         public readonly float Z;
-        public readonly int Lane; // 0 = Left (-2.6), 1 = Center (0), 2 = Right (+2.6)
+        public readonly int Lane;
         public readonly ObstacleKind Kind;
         public RouteStop(float z, int lane, ObstacleKind kind) { Z = z; Lane = lane; Kind = kind; }
     }
@@ -48,47 +51,106 @@ public static partial class BuildCP1RoofChain
             .ToArray();
     }
 
+    static void ExtendRoofToFinish(Transform root, float chainEndZ, float finishZ, float roofY, float width)
+    {
+        Transform existing = root.Find("RoofChain_DeckExtension");
+        if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+        float startZ = chainEndZ - 0.5f;
+        float length = Mathf.Max(10f, (finishZ + 12f) - startZ);
+        float thickness = 4f;
+
+        GameObject deck = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        deck.name = "RoofChain_DeckExtension";
+        deck.transform.SetParent(root, false);
+        deck.transform.localScale = new Vector3(width, thickness, length);
+        deck.transform.position = new Vector3(0f, roofY - thickness * 0.5f, startZ + length * 0.5f);
+
+        Renderer rend = deck.GetComponent<Renderer>();
+        if (rend != null && roofMat != null)
+            rend.sharedMaterial = roofMat;
+
+        Undo.RegisterCreatedObjectUndo(deck, "Extend RoofChain to Finish");
+    }
+
+    static List<float> CollectExistingObstacleZ(Transform root, Transform baseObstacles)
+    {
+        var zs = new List<float>();
+        void AddFrom(Transform t)
+        {
+            if (t == null) return;
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                zs.Add(r.bounds.center.z);
+        }
+        AddFrom(baseObstacles);
+        if (root != null)
+        {
+            foreach (Transform child in root)
+            {
+                if (child.name.StartsWith("Station_", StringComparison.OrdinalIgnoreCase))
+                    AddFrom(child);
+            }
+        }
+        return zs;
+    }
+
+    static bool IsNearExistingZ(float z, List<float> existingZs, float clearance)
+    {
+        for (int i = 0; i < existingZs.Count; i++)
+        {
+            if (Mathf.Abs(existingZs[i] - z) < clearance) return true;
+        }
+        return false;
+    }
+
     static List<RouteStop> BuildDeterministicRouteMap(float startZ, float finishZ)
     {
-        // Repeating handcrafted pattern (no RNG): keeps at least 1 clear lane per row
-        ObstacleKind[] pattern =
+        // Structured, readable 2-obstacle rows (1 guaranteed safe lane per row, rhythmic cadence)
+        ObstacleKind[] rowPattern =
         {
             ObstacleKind.Barrier,
             ObstacleKind.Pipe,
             ObstacleKind.AC,
-            ObstacleKind.Dish,
             ObstacleKind.Fence,
-            ObstacleKind.Cop
+            ObstacleKind.Dish,
+            ObstacleKind.Barrier,
+            ObstacleKind.Cop,
+            ObstacleKind.Pipe,
+            ObstacleKind.AC,
+            ObstacleKind.Dish
         };
 
+        // Smooth slalom safe-lane progression (no chaotic jumps)
+        int[] safeLanes = { 1, 0, 1, 2, 1, 0, 2, 1, 0, 1 };
+
         var stops = new List<RouteStop>();
-        float stepZ = 16f;
         int row = 0;
 
-        for (float z = startZ; z <= finishZ - 12f; z += stepZ, row++)
+        for (float z = startZ; z <= finishZ - 10f; row++)
         {
             float progress = Mathf.Clamp01((z - startZ) / Mathf.Max(1f, finishZ - startZ));
-            stepZ = Mathf.Lerp(18f, 11f, progress);
+            float stepZ = Mathf.Lerp(9.5f, 6.5f, progress);
 
-            int safeLane = (row * 1) % 3;
-            ObstacleKind primary = pattern[row % pattern.Length];
-            ObstacleKind secondary = pattern[(row + 2) % pattern.Length];
+            int safeLane = safeLanes[row % safeLanes.Length];
+            ObstacleKind primary = rowPattern[row % rowPattern.Length];
+            ObstacleKind secondary = rowPattern[(row + 3) % rowPattern.Length];
 
+            int blockedCount = 0;
             for (int lane = 0; lane < 3; lane++)
             {
                 if (lane == safeLane) continue;
 
-                // Only 1 cop per row, and only on every 3rd row
-                ObstacleKind kind = (lane == ((safeLane + 1) % 3)) ? primary : secondary;
-                if (kind == ObstacleKind.Cop && (row % 3 != 0 || lane != ((safeLane + 1) % 3)))
-                    kind = ObstacleKind.Barrier;
-
-                // Keep Dish off center lane if you want cleaner sightlines
+                ObstacleKind kind = (blockedCount == 0) ? primary : secondary;
+                if (kind == ObstacleKind.Cop && (row % 7 != 6 || blockedCount != 0))
+                    kind = ObstacleKind.Fence;
                 if (kind == ObstacleKind.Dish && lane == 1)
                     kind = ObstacleKind.AC;
 
                 stops.Add(new RouteStop(z, lane, kind));
+                blockedCount++;
             }
+
+            z += stepZ;
         }
         return stops;
     }
@@ -104,7 +166,9 @@ public static partial class BuildCP1RoofChain
             {
                 if (h.collider == null) continue;
                 string n = h.collider.gameObject.name;
-                if (n.IndexOf("Obstacle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                if (n.StartsWith("Map_", StringComparison.OrdinalIgnoreCase) ||
+                    n.StartsWith("Dense_", StringComparison.OrdinalIgnoreCase) ||
+                    n.IndexOf("Obstacle", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     n.IndexOf("Cop", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     n.IndexOf("Player", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     n.IndexOf("Finish", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -118,8 +182,37 @@ public static partial class BuildCP1RoofChain
         return false;
     }
 
-    static void GroundObjectOnSurface(GameObject go, float x, float z, float surfaceY, bool isCop)
+    static Type FindObstacleType()
     {
+        return AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(a => { try { return a.GetTypes(); } catch { return Array.Empty<Type>(); } })
+            .FirstOrDefault(t => typeof(Component).IsAssignableFrom(t) && t.Name == "Obstacle");
+    }
+
+    static void EnsureObstacleComponent(GameObject go, ObstacleKind kind, Type obstacleType)
+    {
+        if (go == null || obstacleType == null) return;
+        Component comp = go.GetComponent(obstacleType) ?? go.GetComponentInChildren(obstacleType, true);
+        if (comp == null)
+            comp = go.AddComponent(obstacleType);
+        if (comp is Behaviour b) b.enabled = true;
+
+        if (kind == ObstacleKind.Cop)
+        {
+            var hook = go.GetComponent<CP1CopRespawnHook>() ?? go.AddComponent<CP1CopRespawnHook>();
+            hook.ResetCopState();
+        }
+    }
+
+    static void GroundObjectOnSurface(GameObject go, float x, float z, float surfaceY, ObstacleKind kind, Type obstacleType)
+    {
+        if (kind == ObstacleKind.AC)
+        {
+            var s = go.transform.localScale;
+            s.y *= DenseAcHeightScale;
+            go.transform.localScale = s;
+        }
+
         go.transform.position = new Vector3(x, surfaceY, z);
         Physics.SyncTransforms();
 
@@ -128,15 +221,16 @@ public static partial class BuildCP1RoofChain
         {
             Bounds b = rends[0].bounds;
             for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
-            float deltaY = surfaceY - b.min.y;
-            go.transform.position += new Vector3(0f, deltaY, 0f);
+            go.transform.position += new Vector3(0f, surfaceY - b.min.y, 0f);
         }
 
-        if (isCop)
+        EnsureObstacleComponent(go, kind, obstacleType);
+
+        if (kind == ObstacleKind.Cop)
         {
-            var grounder = go.GetComponent<CP1CopGrounder>() ?? go.AddComponent<CP1CopGrounder>();
-            grounder.surfaceY = go.transform.position.y;
-            grounder.SnapAndRevive();
+            var hook = go.GetComponent<CP1CopRespawnHook>() ?? go.AddComponent<CP1CopRespawnHook>();
+            hook.anchoredPosition = go.transform.position;
+            hook.ResetCopState();
         }
     }
 
@@ -175,7 +269,13 @@ public static partial class BuildCP1RoofChain
     {
         if (!DenseMode || section == null || root == null) return;
 
-        // 1. Billboards (deduplicated)
+        var legacyGroup = GameObject.Find("CP1_2Min_ObstaclesAndBuildings");
+        if (legacyGroup != null && legacyGroup.activeSelf)
+        {
+            Undo.RecordObject(legacyGroup, "Disable legacy CP1 obstacles");
+            legacyGroup.SetActive(false);
+        }
+
         var spawner = UnityEngine.Object.FindFirstObjectByType<CP1FrontLineSpawner>();
         var billboards = LoadDenseBillboardPrefabs();
         if (spawner != null && billboards.Length > 0)
@@ -183,21 +283,28 @@ public static partial class BuildCP1RoofChain
             Undo.RecordObject(spawner, "Assign CP1 billboard pool");
             spawner.billboardPrefabs = billboards;
             EditorUtility.SetDirty(spawner);
-            UseSpawnerBillboards.RemoveStaticBillboards();
+
+            var usbType = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(a => { try { return a.GetTypes(); } catch { return Array.Empty<Type>(); } })
+                .FirstOrDefault(t => t.Name == "UseSpawnerBillboards");
+            var removeMethod = usbType?.GetMethod("RemoveStaticBillboards", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            if (removeMethod != null) removeMethod.Invoke(null, null);
         }
 
-        // 2. Stretch Road/Sea/Water/RightCoast to match route length
-        float finishZ = Mathf.Max(chainEndZ, DenseLevelLength - 20f);
+        float finishZ = Mathf.Max(chainEndZ + 40f, DenseLevelLength - 20f);
+        ExtendRoofToFinish(root, chainEndZ, finishZ, chainEndY, chainRoofWidth);
         StretchAlongZ(section.transform, new[] { "Road", "Sea", "Water", "RightCoast" }, finishZ + 40f);
         Physics.SyncTransforms();
 
-        // 3. Deterministic roof-mapped obstacles & cops up to finishZ
         Transform mappedRoot = root.Find("MappedObstacles");
         if (mappedRoot != null) UnityEngine.Object.DestroyImmediate(mappedRoot.gameObject);
         var mappedGo = new GameObject("MappedObstacles");
         mappedGo.transform.SetParent(root, false);
 
+        List<float> existingZs = CollectExistingObstacleZ(root, baseObstacles);
+        Type obstacleType = FindObstacleType();
         GameObject dishPrefab = LoadDenseDishPrefab();
+
         float[] laneX = { -2.6f, 0f, 2.6f };
         float[] laneLastZ = { 100f, 100f, 100f };
         float lastCopZ = -999f;
@@ -205,11 +312,12 @@ public static partial class BuildCP1RoofChain
         List<RouteStop> route = BuildDeterministicRouteMap(115f, finishZ);
         foreach (RouteStop stop in route)
         {
+            if (IsNearExistingZ(stop.Z, existingZs, DenseStationClearanceZ)) continue;
             if ((stop.Z - laneLastZ[stop.Lane]) < DenseMinSameLaneGap) continue;
 
             ObstacleKind kind = stop.Kind;
             if (kind == ObstacleKind.Cop && (stop.Z - lastCopZ) < DenseCopClearanceZ)
-                kind = ObstacleKind.Barrier;
+                kind = ObstacleKind.Fence;
 
             GameObject prefab = ResolvePrefab(kind, dishPrefab, barrierPrefab, pipePrefab, acPrefab, fencePrefab, copPrefab);
             if (prefab == null) continue;
@@ -222,13 +330,14 @@ public static partial class BuildCP1RoofChain
             inst.name = $"Map_{kind}_L{stop.Lane}_{Mathf.RoundToInt(stop.Z)}";
 
             bool isCop = kind == ObstacleKind.Cop || inst.name.IndexOf("Cop", StringComparison.OrdinalIgnoreCase) >= 0;
-            GroundObjectOnSurface(inst, x, stop.Z, surfaceY, isCop);
+            GroundObjectOnSurface(inst, x, stop.Z, surfaceY, isCop ? ObstacleKind.Cop : kind, obstacleType);
 
             laneLastZ[stop.Lane] = stop.Z;
             if (isCop) lastCopZ = stop.Z;
         }
 
-        // 4. Finish line grounded at finishZ
+        Debug.Log($"[RoofChain] MappedObstacles: {mappedGo.transform.childCount} placed up to z={finishZ:F1}");
+
         Transform oldFinish = root.Find("CP1_FinishLine");
         if (oldFinish != null) UnityEngine.Object.DestroyImmediate(oldFinish.gameObject);
 
@@ -263,20 +372,20 @@ public static partial class BuildCP1RoofChain
     }
 }
 
-public class CP1CopGrounder : MonoBehaviour
+public class CP1CopRespawnHook : MonoBehaviour
 {
-    public float surfaceY;
+    public Vector3 anchoredPosition;
 
-    void OnEnable() => SnapAndRevive();
+    void OnEnable() => ResetCopState();
+    void OnPlayerRespawn() => ResetCopState();
 
-    public void SnapAndRevive()
+    public void ResetCopState()
     {
         gameObject.SetActive(true);
-        Vector3 p = transform.position;
+
+        Vector3 p = anchoredPosition.sqrMagnitude > 0.01f ? anchoredPosition : transform.position;
         if (Physics.Raycast(p + Vector3.up * 15f, Vector3.down, out RaycastHit hit, 50f, ~0, QueryTriggerInteraction.Ignore))
             p.y = hit.point.y;
-        else if (Mathf.Abs(surfaceY) > 0.001f)
-            p.y = surfaceY;
         transform.position = p;
 
         foreach (var col in GetComponentsInChildren<Collider>(true))
@@ -291,6 +400,18 @@ public class CP1CopGrounder : MonoBehaviour
                     (param.name.IndexOf("Dead", StringComparison.OrdinalIgnoreCase) >= 0 ||
                      param.name.IndexOf("Death", StringComparison.OrdinalIgnoreCase) >= 0))
                     anim.SetBool(param.name, false);
+            }
+        }
+
+        foreach (var mb in GetComponentsInChildren<MonoBehaviour>(true))
+        {
+            if (mb == this) continue;
+            string n = mb.GetType().Name;
+            if (n.IndexOf("Cop", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Health", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Enemy", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                mb.enabled = true;
             }
         }
     }
