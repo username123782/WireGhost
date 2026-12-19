@@ -22,6 +22,8 @@ public class ObstacleSpawner : MonoBehaviour
     public float firstSpawnDistance = 24f;
     public float minGap = 14f;
     public float maxGap = 22f;
+    [Tooltip("Used only if no roof is found under an obstacle.")]
+    public float fallbackRoofY = 0.7f;
 
     [Header("Chances")]
     [Range(0f, 1f)] public float billboardChance = 0.4f;
@@ -190,8 +192,35 @@ public class ObstacleSpawner : MonoBehaviour
     {
         if (prefab == null) return;
         float laneW = playerRunner != null ? playerRunner.laneWidth : 2.6f;
-        Vector3 pos = new Vector3((lane - 1) * laneW, 0f, z);
+        float x = (lane - 1) * laneW;
+        Vector3 pos = new Vector3(x, FindRoofY(x, z), z);
         GameObject go = Instantiate(prefab, pos, Quaternion.identity, transform);
         activeObstacles.Add(go);
+    }
+
+    // Shoots a ray straight down and returns the height of the real roof surface.
+    float FindRoofY(float x, float z)
+    {
+        RaycastHit[] hits = Physics.RaycastAll(new Vector3(x, 100f, z), Vector3.down, 300f, ~0, QueryTriggerInteraction.Ignore);
+        float bestDist = float.MaxValue;
+        float y = fallbackRoofY;
+        foreach (RaycastHit h in hits)
+        {
+            if (!IsSegmentCollider(h.collider)) continue;
+            if (h.distance < bestDist)
+            {
+                bestDist = h.distance;
+                y = h.point.y;
+            }
+        }
+        return y;
+    }
+
+    bool IsSegmentCollider(Collider c)
+    {
+        if (startingSegment != null && c.transform.IsChildOf(startingSegment)) return true;
+        foreach (GameObject s in activeSegments)
+            if (s != null && c.transform.IsChildOf(s.transform)) return true;
+        return false;
     }
 }
