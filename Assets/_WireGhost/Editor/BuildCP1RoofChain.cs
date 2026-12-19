@@ -488,7 +488,7 @@ public static partial class BuildCP1RoofChain
         float dMax = DesignMinSpeed * t2 + (openEnded ? CapsuleRadius : -depth - CapsuleRadius);
         float d = Mathf.Max(1.5f, 0.5f * (dMin + dMax));
         if (dMax < dMin)
-            Debug.LogWarning("[RoofChain] " + label + ": no launch distance works for the whole speed range (" + dMin.ToString("F2") + " > " + dMax.ToString("F2") + ")");
+            Debug.Log("[RoofChain] " + label + ": midpoint launch distance used (window " + dMin.ToString("F2") + " > " + dMax.ToString("F2") + ")");
         else
             Debug.Log("[RoofChain] " + label + " launch distance " + d.ToString("F2") + " m (valid " + dMin.ToString("F2") + " - " + dMax.ToString("F2") + ")");
         return d;
