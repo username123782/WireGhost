@@ -32,166 +32,292 @@ public class ParkourTrainingSpawner : MonoBehaviour
 
     [Header("References")]
     public PlayerRunner playerRunner;
+    [Tooltip("Switched off at start (the old static floor). A 'Floor' under a 'Segment*' object is found automatically.")]
+    public GameObject[] disableOnStart;
 
-    [Header("Rooftop Segments")]
+    [Header("Legacy fields (kept so saved scene data stays valid)")]
     public GameObject[] segmentPrefabs;
     public Transform startingSegment;
     public float defaultSegmentLength = 220f;
-    public float spawnAhead = 350f;
-    public float despawnBehind = 260f;
-
-    [Header("Parkour Stations")]
-    public float firstStationZ = 28f;
-    public float minStationGap = 36f;
-    public float maxStationGap = 46f;
     public float highRoofHeight = 2.2f;
     public float climbRoofHeight = 2.0f;
     public float boxGapWidth = 1.5f;
-
-    [Header("Parkour Sync Tuning")]
     public float climbDuration = 0.42f;
     public float climbForwardClearance = 2.6f;
     public float vaultBoostZ = 2.2f;
     public float vaultBoostY = 4.2f;
     public float vaultDuration = 0.28f;
 
-    private readonly List<GameObject> activeSegments = new List<GameObject>();
-    private readonly List<GameObject> activeStations = new List<GameObject>();
+    [Header("Course streaming")]
+    public float spawnAhead = 350f;
+    public float despawnBehind = 260f;
+    public float firstStationZ = 28f;
+    public float minStationGap = 36f;   // runway length between stations
+    public float maxStationGap = 46f;
 
-    private float nextSegmentZ;
-    private float nextStationZ;
-    private int stationCounter;
+    [Header("Rooftops (physics for gravity -26, run speed 11-24 m/s)")]
+    public float runwayY = 0f;
+    public float roofWidth = 9.4f;
+    public float buildingDepth = 30f;
+    public float startRunwayBehind = 14f;
+
+    [Header("Station: vault up onto a connected, slightly higher roof")]
+    public float vaultStepHeight = 0.9f;
+    public float vaultLaunchBoostY = 8.53f;
+    public float vaultFlightTime = 0.52f;
+    public float vaultApproachLength = 8f;
+    public float vaultLaunchToLip = 4.6f;
+    public float vaultHighRoofLength = 20f;
+
+    [Header("Station: high jump down across a gap, then roll")]
+    public float dropHeight = 3f;
+    public float dropGap = 7f;
+    public float dropBoostY = 9.2f;
+    public float dropFlightTime = 0.95f;
+    public float dropApproachLength = 12f;
+    public float dropLowRoofLength = 26f;
+
+    [Header("Station: jump up to a higher roof and hang-climb")]
+    public float hangRoofHeight = 2.1f;
+    public float hangGap = 1.5f;
+    public float hangBoostY = 9.2f;
+    public float hangJumpTime = 0.45f;
+    public float hangApproachLength = 10f;
+    public float hangHighRoofLength = 28f;
+    public float hangClimbDuration = 1.3f;
+    public float hangForwardClearance = 1.3f;
+    public float hangRunAcross = 4f;
+
+    const float CapsuleRadius = 0.28f;
+    const float LaunchBeforeEdge = 0.5f;   // the jump starts this far before a roof edge
+
+    class Piece { public GameObject go; public float endZ; }
+    readonly List<Piece> pieces = new List<Piece>();
+
+    float originZ;
+    bool originSet;
+    float nextZ;
+    float currentY;
+    bool nextIsRunway;
+    bool firstRunway;
+    int stationCounter;
 
     void Start()
     {
         if (playerRunner == null)
             playerRunner = FindFirstObjectByType<PlayerRunner>();
 
+        DisableStaticFloor();
+
+        if (playerRunner != null)
+        {
+            originZ = playerRunner.transform.position.z;
+            originSet = true;
+        }
+
         ResetLevel();
+    }
+
+    void DisableStaticFloor()
+    {
+        foreach (Transform tr in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        {
+            if (tr.parent != null && tr.name == "Floor" && tr.parent.name.StartsWith("Segment") && tr.gameObject.activeSelf)
+            {
+                tr.gameObject.SetActive(false);
+                Debug.Log("[ParkourTrainingSpawner] Disabled static floor: " + tr.parent.name + "/Floor");
+            }
+        }
+
+        if (disableOnStart != null)
+        {
+            for (int i = 0; i < disableOnStart.Length; i++)
+            {
+                if (disableOnStart[i] != null) disableOnStart[i].SetActive(false);
+            }
+        }
     }
 
     public void ResetLevel()
     {
-        for (int i = activeSegments.Count - 1; i >= 0; i--)
+        for (int i = pieces.Count - 1; i >= 0; i--)
         {
-            if (activeSegments[i] != null) Destroy(activeSegments[i]);
+            if (pieces[i].go != null) Destroy(pieces[i].go);
         }
-        activeSegments.Clear();
-
-        for (int i = activeStations.Count - 1; i >= 0; i--)
-        {
-            if (activeStations[i] != null) Destroy(activeStations[i]);
-        }
-        activeStations.Clear();
+        pieces.Clear();
 
         stationCounter = 0;
-        float playerZ = playerRunner != null ? playerRunner.transform.position.z : 0f;
+        currentY = runwayY;
+        float z0 = originSet ? originZ : (playerRunner != null ? playerRunner.transform.position.z : 0f);
+        nextZ = z0 - startRunwayBehind;
+        nextIsRunway = true;
+        firstRunway = true;
 
-        if (startingSegment != null)
-        {
-            startingSegment.gameObject.SetActive(true);
-            nextSegmentZ = GetSegmentEndZ(startingSegment);
-        }
-        else
-        {
-            nextSegmentZ = playerZ;
-        }
-
-        nextStationZ = playerZ + firstStationZ;
+        FillAhead();
     }
 
     void Update()
     {
         if (playerRunner == null) return;
+
+        FillAhead();
+
+        float playerZ = playerRunner.transform.position.z;
+        for (int i = pieces.Count - 1; i >= 0; i--)
+        {
+            if (pieces[i].go == null) { pieces.RemoveAt(i); continue; }
+            if (pieces[i].endZ < playerZ - despawnBehind)
+            {
+                Destroy(pieces[i].go);
+                pieces.RemoveAt(i);
+            }
+        }
+    }
+
+    void FillAhead()
+    {
+        if (playerRunner == null) return;
         float playerZ = playerRunner.transform.position.z;
 
-        if (segmentPrefabs != null && segmentPrefabs.Length > 0)
+        int guard = 0;
+        while (nextZ < playerZ + spawnAhead && guard++ < 64)
         {
-            while (nextSegmentZ < playerZ + spawnAhead)
+            if (nextIsRunway)
             {
-                GameObject prefab = segmentPrefabs[Random.Range(0, segmentPrefabs.Length)];
-                if (prefab == null) break;
-
-                GameObject seg = Instantiate(prefab, new Vector3(0f, 0f, nextSegmentZ), Quaternion.identity, transform);
-                activeSegments.Add(seg);
-                nextSegmentZ = GetSegmentEndZ(seg.transform);
+                SpawnRunway();
             }
-        }
-
-        while (nextStationZ < playerZ + spawnAhead)
-        {
-            ParkourStationType stationType = (ParkourStationType)(stationCounter % 3);
-            SpawnStation(stationType, nextStationZ);
-            stationCounter++;
-            nextStationZ += Random.Range(minStationGap, maxStationGap);
-        }
-
-        for (int i = activeSegments.Count - 1; i >= 0; i--)
-        {
-            if (activeSegments[i] == null) { activeSegments.RemoveAt(i); continue; }
-            if (GetSegmentEndZ(activeSegments[i].transform) < playerZ - 40f)
+            else
             {
-                Destroy(activeSegments[i]);
-                activeSegments.RemoveAt(i);
+                SpawnStation((ParkourStationType)(stationCounter % 3));
+                stationCounter++;
             }
-        }
-
-        for (int i = activeStations.Count - 1; i >= 0; i--)
-        {
-            if (activeStations[i] == null) { activeStations.RemoveAt(i); continue; }
-            if (activeStations[i].transform.position.z < playerZ - despawnBehind)
-            {
-                Destroy(activeStations[i]);
-                activeStations.RemoveAt(i);
-            }
+            nextIsRunway = !nextIsRunway;
         }
     }
 
-    float GetSegmentEndZ(Transform target)
+    GameObject NewRoot(string objName, float z)
     {
-        Transform endpoint = target.Find("Endpoint");
-        return endpoint != null ? endpoint.position.z : target.position.z + defaultSegmentLength;
-    }
-
-    void SpawnStation(ParkourStationType type, float zPos)
-    {
-        float laneW = playerRunner != null ? playerRunner.laneWidth : 2.6f;
-        int lane = Random.Range(-1, 2);
-        float xPos = lane * laneW;
-
-        GameObject root = new GameObject($"ParkourStation_{type}_{stationCounter}");
+        GameObject root = new GameObject(objName);
         root.transform.SetParent(transform, true);
-        root.transform.position = new Vector3(xPos, 0f, zPos);
+        root.transform.position = new Vector3(0f, currentY, z);
+        return root;
+    }
+
+    void Register(GameObject root, float endZ)
+    {
+        pieces.Add(new Piece { go = root, endZ = endZ });
+    }
+
+    void SpawnRunway()
+    {
+        float len = firstRunway ? (firstStationZ + startRunwayBehind) : Random.Range(minStationGap, maxStationGap);
+        firstRunway = false;
+
+        GameObject root = NewRoot("Runway", nextZ);
+        AddRoof(root.transform, "RunwayRoof", 0f, len, 0f);
+        Register(root, nextZ + len);
+        nextZ += len;
+    }
+
+    void SpawnStation(ParkourStationType type)
+    {
+        float z0 = nextZ;
+        float baseY = currentY;
+        GameObject root = NewRoot("ParkourStation_" + type + "_" + stationCounter, z0);
+        Transform t = root.transform;
+        float length = 0f;
+        float deltaY = 0f;
 
         switch (type)
         {
             case ParkourStationType.HighToLowRoll:
-                CreateBox(root.transform, "HighRoof", new Vector3(0f, highRoofHeight * 0.5f, -4f), new Vector3(laneW * 0.9f, highRoofHeight, 8f));
-                CreateBox(root.transform, "LowRoofLanding", new Vector3(0f, -0.5f, 5.5f), new Vector3(laneW * 0.9f, 1f, 9f));
-                CreateZone(root.transform, "RollZone", new Vector3(0f, 0.5f, 5.5f), new Vector3(laneW * 0.85f, 2f, 3.5f), ParkourActionType.FallToRoll, 0f, zPos + 10f);
+            {
+                float edge = dropApproachLength;
+                float farEdge = edge + dropGap;
+                float lowTop = -dropHeight;
+
+                AddRoof(t, "HighRoof", 0f, edge, 0f);
+                AddRoof(t, "LowRoof", farEdge, farEdge + dropLowRoofLength, lowTop);
+
+                ParkourZone jump = AddZone(t, "JumpZone", edge - LaunchBeforeEdge + CapsuleRadius, edge + 1.0f, -0.5f, 3f,
+                                           ParkourActionType.VaultOverBox, 0f, 0f);
+                jump.vaultBoostY = dropBoostY;
+                jump.vaultBoostZ = 0f;
+                jump.vaultDuration = dropFlightTime;
+
+                AddZone(t, "RollZone", farEdge + 1f, farEdge + dropLowRoofLength - 1f, lowTop - 0.5f, lowTop + 1.2f,
+                        ParkourActionType.FallToRoll, 0f, 0f);
+
+                length = farEdge + dropLowRoofLength;
+                deltaY = -dropHeight;
                 break;
+            }
 
             case ParkourStationType.LowToHighClimb:
-                // HigherRoof runs from local z = -0.5 to z = +8.5 (length 9, center +4)
-                float higherRoofCenterZ = 4f;
-                float higherRoofLength = 9f;
-                float worldRoofEndZ = zPos + higherRoofCenterZ + (higherRoofLength * 0.5f);
+            {
+                float edge = hangApproachLength;
+                float wallZ = edge + hangGap;
+                float roofEnd = wallZ + hangHighRoofLength;
 
-                CreateBox(root.transform, "ApproachDeck", new Vector3(0f, -0.5f, -4f), new Vector3(laneW * 0.9f, 1f, 7f));
-                CreateBox(root.transform, "HigherRoof", new Vector3(0f, climbRoofHeight * 0.5f, higherRoofCenterZ), new Vector3(laneW * 0.9f, climbRoofHeight, higherRoofLength));
-                CreateZone(root.transform, "ClimbZone", new Vector3(0f, climbRoofHeight * 0.5f, -1.2f), new Vector3(laneW * 0.85f, climbRoofHeight + 0.5f, 2.0f), ParkourActionType.FreehangClimb, climbRoofHeight, worldRoofEndZ);
+                AddRoof(t, "ApproachRoof", 0f, edge, 0f);
+                AddRoof(t, "HigherRoof", wallZ, roofEnd, hangRoofHeight);
+
+                ParkourZone jump = AddZone(t, "JumpZone", edge - LaunchBeforeEdge + CapsuleRadius, edge + 1.0f, -0.5f, 3f,
+                                           ParkourActionType.VaultOverBox, 0f, 0f);
+                jump.vaultBoostY = hangBoostY;
+                jump.vaultBoostZ = 0f;
+                jump.vaultDuration = hangJumpTime;
+
+                ParkourZone climb = AddZone(t, "ClimbZone", wallZ - 0.4f, wallZ + 0.2f, -1f, hangRoofHeight + 0.5f,
+                                            ParkourActionType.FreehangClimb, baseY + hangRoofHeight, z0 + wallZ + hangRunAcross);
+                climb.climbDuration = hangClimbDuration;
+                climb.climbForwardClearance = hangForwardClearance;
+
+                length = roofEnd;
+                deltaY = hangRoofHeight;
                 break;
+            }
 
             case ParkourStationType.BoxGapVault:
-                float halfGap = boxGapWidth * 0.5f;
-                CreateBox(root.transform, "BuildingLeftZ", new Vector3(0f, -0.5f, -4.5f - halfGap), new Vector3(laneW * 0.9f, 1f, 9f));
-                CreateBox(root.transform, "BuildingRightZ", new Vector3(0f, -0.5f, 4.5f + halfGap), new Vector3(laneW * 0.9f, 1f, 9f));
-                CreateBox(root.transform, "VaultBox", new Vector3(0f, 0.45f, -halfGap - 0.35f), new Vector3(laneW * 0.75f, 0.9f, 0.9f));
-                CreateZone(root.transform, "VaultZone", new Vector3(0f, 0.75f, -halfGap - 0.6f), new Vector3(laneW * 0.85f, 2f, 2.2f), ParkourActionType.VaultOverBox, 0f, zPos + 10f);
+            {
+                float launchZ = vaultApproachLength;
+                float lipZ = launchZ + vaultLaunchToLip;
+                float roofEnd = lipZ + vaultHighRoofLength;
+
+                AddRoof(t, "LowRoof", 0f, lipZ, 0f);
+                AddRoof(t, "HigherRoof", lipZ, roofEnd, vaultStepHeight);
+
+                ParkourZone vault = AddZone(t, "VaultZone", launchZ + CapsuleRadius, launchZ + CapsuleRadius + 1.2f, -0.5f, 3f,
+                                            ParkourActionType.VaultOverBox, 0f, 0f);
+                vault.vaultBoostY = vaultLaunchBoostY;
+                vault.vaultBoostZ = 0f;
+                vault.vaultDuration = vaultFlightTime;
+
+                length = roofEnd;
+                deltaY = vaultStepHeight;
                 break;
+            }
         }
 
-        activeStations.Add(root);
+        Register(root, z0 + length);
+        nextZ = z0 + length;
+        currentY = baseY + deltaY;
+    }
+
+    void AddRoof(Transform parent, string objName, float z0, float z1, float yTop)
+    {
+        float len = (z1 - z0) + 0.05f;
+        CreateBox(parent, objName,
+                  new Vector3(0f, yTop - buildingDepth * 0.5f, (z0 + z1) * 0.5f),
+                  new Vector3(roofWidth, buildingDepth, len));
+    }
+
+    ParkourZone AddZone(Transform parent, string objName, float zMin, float zMax, float yMin, float yMax,
+                        ParkourActionType action, float targetYWorld, float endZWorld)
+    {
+        Vector3 center = new Vector3(0f, (yMin + yMax) * 0.5f, (zMin + zMax) * 0.5f);
+        Vector3 size = new Vector3(roofWidth - 0.4f, yMax - yMin, zMax - zMin);
+        return CreateZone(parent, objName, center, size, action, targetYWorld, endZWorld);
     }
 
     void CreateBox(Transform parent, string objName, Vector3 localPos, Vector3 scale)
@@ -225,4 +351,3 @@ public class ParkourTrainingSpawner : MonoBehaviour
         return zone;
     }
 }
-
