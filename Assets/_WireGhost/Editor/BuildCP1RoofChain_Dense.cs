@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public static partial class BuildCP1RoofChain
 {
@@ -369,6 +371,56 @@ public static partial class BuildCP1RoofChain
             t.localScale = s;
             EditorUtility.SetDirty(t);
         }
+    }
+
+    [MenuItem("WireGhost/CP1/Log Missing Scripts In Active Scene")]
+    static void LogMissingScriptsInScene()
+    {
+        int total = 0;
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                int count = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
+                if (count > 0)
+                {
+                    total += count;
+                    Debug.LogWarning($"[MissingScript] {count} on {GetHierarchyPath(t)}", t.gameObject);
+                }
+            }
+        }
+        Debug.Log($"[MissingScript] Total missing components in active scene: {total}");
+    }
+
+    [MenuItem("WireGhost/CP1/Strip Missing Scripts In MappedObstacles Only")]
+    static void StripMissingScriptsInMappedObstacles()
+    {
+        int removed = 0;
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name != "MappedObstacles") continue;
+                foreach (Transform child in t.GetComponentsInChildren<Transform>(true))
+                {
+                    int c = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject);
+                    if (c > 0)
+                    {
+                        Undo.RegisterCompleteObjectUndo(child.gameObject, "Strip missing scripts in MappedObstacles");
+                        removed += GameObjectUtility.RemoveMonoBehavioursWithMissingScript(child.gameObject);
+                    }
+                }
+            }
+        }
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        Debug.Log($"[MissingScript] Removed {removed} missing script(s) under MappedObstacles.");
+    }
+
+    static string GetHierarchyPath(Transform t)
+    {
+        var stack = new Stack<string>();
+        while (t != null) { stack.Push(t.name); t = t.parent; }
+        return string.Join("/", stack);
     }
 }
 
