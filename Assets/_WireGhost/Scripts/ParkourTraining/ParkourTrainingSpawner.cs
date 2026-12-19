@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum ParkourActionType
@@ -203,7 +203,7 @@ public class ParkourTrainingSpawner : MonoBehaviour
         box.transform.localScale = scale;
     }
 
-    void CreateZone(Transform parent, string objName, Vector3 localPos, Vector3 size, ParkourActionType action, float targetY, float endZ)
+    ParkourZone CreateZone(Transform parent, string objName, Vector3 localPos, Vector3 size, ParkourActionType action, float targetY, float endZ)
     {
         GameObject zoneObj = new GameObject(objName);
         zoneObj.transform.SetParent(parent, false);
@@ -222,6 +222,7 @@ public class ParkourTrainingSpawner : MonoBehaviour
         zone.vaultBoostZ = vaultBoostZ;
         zone.vaultBoostY = vaultBoostY;
         zone.vaultDuration = vaultDuration;
+        return zone;
     }
 }
 

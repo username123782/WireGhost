@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -7,6 +7,8 @@ using UnityEngine.InputSystem;
 public class PlayerRunner : MonoBehaviour
 {
     public bool isClimbingLedge = false;
+    public float climbClipLength = 2.0f;
+    public float vaultClipLength = 0.9f;
     [Header("Movement & Lanes")]
     public float forwardSpeed = 11f;
     public float maxSpeed = 24f;
@@ -450,9 +452,10 @@ public class PlayerRunner : MonoBehaviour
         switch (zone.actionType)
         {
             case ParkourActionType.FreehangClimb:
+                if (isClimbingLedge) break;
                 animator.ResetTrigger(AnimLedgeGrab);
                 animator.SetTrigger(AnimLedgeGrab);
-                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine);
+                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine); animator.speed = 1f;
                 activeParkourRoutine = StartCoroutine(ClimbLedgeRoutine(
                     zone.climbTargetY + 0.05f,
                     zone.climbEndZ,
@@ -463,7 +466,7 @@ public class PlayerRunner : MonoBehaviour
             case ParkourActionType.VaultOverBox:
                 animator.ResetTrigger(AnimHighJump);
                 animator.SetTrigger(AnimHighJump);
-                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine);
+                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine); animator.speed = 1f;
                 activeParkourRoutine = StartCoroutine(VaultOverBoxRoutine(
                     zone.vaultBoostY,
                     zone.vaultBoostZ,
@@ -484,38 +487,47 @@ public class PlayerRunner : MonoBehaviour
         IEnumerator ClimbLedgeRoutine(float targetY, float endZ, float duration, float forwardClearance)
     {
         isClimbingLedge = true;
+        float prevAnimSpeed = animator.speed;
+        float dur = Mathf.Max(0.3f, duration);
+        animator.speed = Mathf.Clamp(climbClipLength / dur, 0.8f, 1.6f);
+
         float startY = transform.position.y;
-        float deckY = Mathf.Max(startY, targetY) + 0.12f;
-        float elapsed = 0f;
-        float climbForwardPerSec = forwardClearance / Mathf.Max(0.15f, duration);
+        float deckY = Mathf.Max(startY, targetY);
+        float liftTime = dur * 0.6f;
+        float mantleTime = dur * 0.4f;
 
-        // Stage 1: Lift up past the ledge lip first so CharacterController doesn't snag on the front face
-        while (elapsed < duration && !IsDead)
+        // Phase 1: straight up, no horizontal push into the wall
+        float t = 0f;
+        while (t < liftTime && !IsDead)
         {
-            elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / Mathf.Max(0.15f, duration));
-            float smoothT = t * t * (3f - 2f * t);
-
-            float desiredY = Mathf.Lerp(startY, deckY, smoothT);
-            float dy = desiredY - transform.position.y;
-            float dz = climbForwardPerSec * Time.deltaTime;
-
+            t += Time.deltaTime;
+            float s = Mathf.Clamp01(t / liftTime);
+            float y = Mathf.Lerp(startY, deckY + 0.1f, s * s * (3f - 2f * s));
             verticalVelocity = 0f;
-            controller.Move(new Vector3(0f, Mathf.Max(0f, dy), dz));
+            controller.Move(new Vector3(0f, y - transform.position.y, 0f));
             yield return null;
         }
 
-        // Stage 2: Stay on top of the block until passing its back edge (endZ)
+        // Phase 2: forward over the lip while slightly above the deck
+        t = 0f;
+        float fwdPerSec = forwardClearance / mantleTime;
+        while (t < mantleTime && !IsDead)
+        {
+            t += Time.deltaTime;
+            verticalVelocity = 0f;
+            controller.Move(new Vector3(0f, 0f, fwdPerSec * Time.deltaTime));
+            yield return null;
+        }
+
+        // Phase 3: run across the deck; small downward move keeps the controller grounded
         while (!IsDead && transform.position.z < endZ)
         {
             verticalVelocity = 0f;
-            float dyToDeck = deckY - transform.position.y;
-            float moveY = Mathf.Abs(dyToDeck) > 0.01f ? dyToDeck : 0f;
-            controller.Move(new Vector3(0f, moveY, forwardSpeed * Time.deltaTime));
+            controller.Move(new Vector3(0f, -3f * Time.deltaTime, forwardSpeed * Time.deltaTime));
             yield return null;
         }
 
-        // Stage 3: Crossed back edge -> release climb lock and drop right away
+        animator.speed = prevAnimSpeed;
         isClimbingLedge = false;
         verticalVelocity = -5f;
         activeParkourRoutine = null;
@@ -523,18 +535,20 @@ public class PlayerRunner : MonoBehaviour
 
     IEnumerator VaultOverBoxRoutine(float boostY, float forwardDist, float duration)
     {
-        float elapsed = 0f;
+        float prevAnimSpeed = animator.speed;
+        animator.speed = Mathf.Clamp(vaultClipLength / Mathf.Max(0.2f, duration), 0.8f, 1.6f);
+        verticalVelocity = Mathf.Max(verticalVelocity, boostY);   // launch only; gravity does the arc
         float forwardPerSec = forwardDist / Mathf.Max(0.12f, duration);
-        verticalVelocity = Mathf.Max(verticalVelocity, boostY);
+        float elapsed = 0f;
 
         while (elapsed < duration && !IsDead)
         {
             elapsed += Time.deltaTime;
-            float dz = forwardPerSec * Time.deltaTime;
-            controller.Move(new Vector3(0f, Mathf.Max(0f, verticalVelocity * Time.deltaTime * 0.35f), dz));
+            if (forwardPerSec > 0f) controller.Move(new Vector3(0f, 0f, forwardPerSec * Time.deltaTime));
             yield return null;
         }
 
+        animator.speed = prevAnimSpeed;
         activeParkourRoutine = null;
     }
 }
