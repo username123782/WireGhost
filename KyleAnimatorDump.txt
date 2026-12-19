@@ -1,0 +1,2363 @@
+
+===== D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Police Car & Helicopter\Animations\Helicopter.controller =====
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!91 &9100000
+AnimatorController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Helicopter
+  serializedVersion: 5
+  m_AnimatorParameters: []
+  m_AnimatorLayers:
+  - serializedVersion: 5
+    m_Name: Base Layer
+    m_StateMachine: {fileID: 110700000}
+    m_Mask: {fileID: 0}
+    m_Motions: []
+    m_Behaviours: []
+    m_BlendingMode: 0
+    m_SyncedLayerIndex: -1
+    m_DefaultWeight: 0
+    m_IKPass: 0
+    m_SyncedLayerAffectsTiming: 0
+    m_Controller: {fileID: 9100000}
+--- !u!1102 &110200000
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: MainRotor_Idle
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 7400000, guid: 6372c21cbadc8b14b8cf6a040c0fa131, type: 2}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1107 &110700000
+AnimatorStateMachine:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Base Layer
+  m_ChildStates:
+  - serializedVersion: 1
+    m_State: {fileID: 110200000}
+    m_Position: {x: 50, y: 50, z: 0}
+  m_ChildStateMachines: []
+  m_AnyStateTransitions: []
+  m_EntryTransitions: []
+  m_StateMachineTransitions: {}
+  m_StateMachineBehaviours: []
+  m_AnyStatePosition: {x: 50, y: 20, z: 0}
+  m_EntryPosition: {x: 50, y: 120, z: 0}
+  m_ExitPosition: {x: 800, y: 120, z: 0}
+  m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
+  m_DefaultState: {fileID: 110200000}
+===== D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\_WireGhost\Prefabs\SwatCopController.controller =====
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1102 &1001
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: DropFall
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 2001}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 250, y: 0, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 823b649b89ce75349937bf9f77872e27, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &1002
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Idle
+  m_Speed: 0.6
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 2002}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 250, y: 110, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 2ce3b4813bdc6a04bbacdfb1ac2a89e8, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &1003
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Jab
+  m_Speed: 2.5
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 2003}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 520, y: 110, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 7eba8776b6eadfd4fa988f26c414de0c, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &1004
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Die
+  m_Speed: 1.8
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 250, y: 240, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 5f5676e6a8e93d447a5d3d80814ae713, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &2001
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Grounded
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 1002}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.1
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &2002
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Attack
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 1003}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.05
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1101 &2003
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 1002}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.1
+  m_TransitionOffset: 0
+  m_ExitTime: 0.55
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1101 &2004
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Die
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 1004}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.05
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1107 &3001
+AnimatorStateMachine:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Base Layer
+  m_ChildStates:
+  - serializedVersion: 1
+    m_State: {fileID: 1001}
+    m_Position: {x: 250, y: 0, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 1002}
+    m_Position: {x: 250, y: 110, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 1003}
+    m_Position: {x: 520, y: 110, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 1004}
+    m_Position: {x: 250, y: 240, z: 0}
+  m_ChildStateMachines: []
+  m_AnyStateTransitions:
+  - {fileID: 2004}
+  m_EntryTransitions: []
+  m_StateMachineTransitions: {}
+  m_StateMachineBehaviours: []
+  m_AnyStatePosition: {x: 50, y: 240, z: 0}
+  m_EntryPosition: {x: 50, y: 0, z: 0}
+  m_ExitPosition: {x: 800, y: 120, z: 0}
+  m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
+  m_DefaultState: {fileID: 1001}
+--- !u!91 &9100000
+AnimatorController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SwatCopController
+  serializedVersion: 5
+  m_AnimatorParameters:
+  - m_Name: Speed
+    m_Type: 1
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Grounded
+    m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Attack
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Die
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  m_AnimatorLayers:
+  - serializedVersion: 5
+    m_Name: Base Layer
+    m_StateMachine: {fileID: 3001}
+    m_Mask: {fileID: 0}
+    m_Motions: []
+    m_Behaviours: []
+    m_BlendingMode: 0
+    m_SyncedLayerIndex: -1
+    m_DefaultWeight: 0
+    m_IKPass: 0
+    m_SyncedLayerAffectsTiming: 0
+    m_Controller: {fileID: 9100000}
+===== D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\StarterAssetsThirdPerson.controller =====
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1101 &-9018110501640908371
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 2
+    m_ConditionEvent: Slide
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.12
+  m_TransitionOffset: 0
+  m_ExitTime: 0.8369565
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-8618448735755224196
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.15
+  m_TransitionOffset: 0
+  m_ExitTime: 0.85
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &-8223206164887185113
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Right Strafe
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 7626488318703459360}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: ccc3fa5879b5eab4fbe96a836f2fc858, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &-7469282255733588732
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: InAir
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -1241942381204629156}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 1
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -2702400367771620057, guid: 063aa479676c4084ebf187660ca0a7b8, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &-6820769543110687301
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Running Slide
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -9018110501640908371}
+  - {fileID: -826010865351036422}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 228ce08c8e6b47b4eaee5849f8fbf5dc, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &-6771680006278811730
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: LedgeGrab
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -1618817491508361106}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.08
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-6090771453867976114
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: StrafeLeft
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 8535482861727113507}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.06
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1101 &-5603126845674908119
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: ParkourJumpUp
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6770980528702385079}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.06
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1107 &-5602963042399094863
+AnimatorStateMachine:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Base Layer
+  m_ChildStates:
+  - serializedVersion: 1
+    m_State: {fileID: 6904719651407550685}
+    m_Position: {x: 350, y: 640, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -7469282255733588732}
+    m_Position: {x: 250, y: 920, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -1645763842379584696}
+    m_Position: {x: 690, y: 670, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 2316907928501487792}
+    m_Position: {x: 30, y: 670, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -6820769543110687301}
+    m_Position: {x: -40, y: 560, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -1430807969630682886}
+    m_Position: {x: 20, y: 200, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 1886603705468522871}
+    m_Position: {x: 440, y: 200, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -4599328032953898677}
+    m_Position: {x: 120, y: 70, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -1618817491508361106}
+    m_Position: {x: 470, y: 0, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 4904900578803202162}
+    m_Position: {x: 0, y: -50, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 8535482861727113507}
+    m_Position: {x: 10.097595, y: 1002.08435, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -8223206164887185113}
+    m_Position: {x: 510.28525, y: 1028.643, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 6770980528702385079}
+    m_Position: {x: 545.2853, y: 1093.643, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 5127204866345149177}
+    m_Position: {x: 580.2853, y: 1158.643, z: 0}
+  m_ChildStateMachines: []
+  m_AnyStateTransitions:
+  - {fileID: -2502069300684588762}
+  - {fileID: -4247772878931067015}
+  - {fileID: 7927868866144674516}
+  - {fileID: -6771680006278811730}
+  - {fileID: -1606008409468585710}
+  - {fileID: 7945544101527763686}
+  - {fileID: -6090771453867976114}
+  - {fileID: -5603126845674908119}
+  - {fileID: -3665419054197336799}
+  m_EntryTransitions: []
+  m_StateMachineTransitions: {}
+  m_StateMachineBehaviours: []
+  m_AnyStatePosition: {x: 220, y: 310, z: 0}
+  m_EntryPosition: {x: 400, y: 390, z: 0}
+  m_ExitPosition: {x: 680, y: 260, z: 0}
+  m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
+  m_DefaultState: {fileID: 6904719651407550685}
+--- !u!1101 &-5554260563948360725
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 0}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.25
+  m_TransitionOffset: 0
+  m_ExitTime: 0.925
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-5395363184730745010
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Grounded
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -1645763842379584696}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.13652915
+  m_TransitionOffset: 0.1872593
+  m_ExitTime: 0.65006435
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-5019528401300664571
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Punch
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -2121677568855682344}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.05
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &-4890510909505509788
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Empty
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 0}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &-4639224020698590961
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: FreeFall
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -7469282255733588732}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.037536144
+  m_TransitionOffset: 0.23041831
+  m_ExitTime: 0.9466194
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &-4599328032953898677
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Vault Over Box
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 9022310443906838740}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 27f615911a1ac3a4cbb5e51e2d35d639, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &-4321307718771340707
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.1
+  m_TransitionOffset: 0
+  m_ExitTime: 0.8
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-4247772878931067015
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: LandRoll
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 1886603705468522871}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.08
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-3943826829571047522
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: FreeFall
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 0}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.037536144
+  m_TransitionOffset: 0.23041831
+  m_ExitTime: 0.9466194
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-3768668417189682236
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 2
+    m_ConditionEvent: Flying
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -7469282255733588732}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.17459607
+  m_TransitionOffset: 0
+  m_ExitTime: 0.925
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-3665419054197336799
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: ParkourBarrierVault
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 5127204866345149177}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.06
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1101 &-2502069300684588762
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Slide
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -6820769543110687301}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.08
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1102 &-2121677568855682344
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Cross Punch
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 1663782536070211490}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 7eba8776b6eadfd4fa988f26c414de0c, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &-1645763842379584696
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: JumpLand
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 1965893691485178243}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 8738420251406115919}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &-1618817491508361106
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Freehang Climb
+  m_Speed: 2.5
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 5349080262170531704}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: e3e8a4ae7e8834c46b964e37d1394a98, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &-1606008409468585710
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Die
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 4904900578803202162}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.08
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1102 &-1430807969630682886
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SlideGetUp
+  m_Speed: 0.35
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 796529142284618195}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 7685082457359892601, guid: 228ce08c8e6b47b4eaee5849f8fbf5dc, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &-1241942381204629156
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Grounded
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -1645763842379584696}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.09764749
+  m_TransitionOffset: 0.08027425
+  m_ExitTime: 0.30146867
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-1033060866854900464
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.15
+  m_TransitionOffset: 0
+  m_ExitTime: 0.85
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &-826010865351036422
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -1430807969630682886}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.08
+  m_TransitionOffset: 0
+  m_ExitTime: 0.92
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!91 &9100000
+AnimatorController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: StarterAssetsThirdPerson
+  serializedVersion: 5
+  m_AnimatorParameters:
+  - m_Name: Speed
+    m_Type: 1
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Jump
+    m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Grounded
+    m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: FreeFall
+    m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: MotionSpeed
+    m_Type: 1
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Slide
+    m_Type: 4
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: LandRoll
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: HighJump
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: LedgeGrab
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Punch
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: Die
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: StrafeLeft
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: StrafeRight
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: ParkourJumpUp
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  - m_Name: ParkourBarrierVault
+    m_Type: 9
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
+  m_AnimatorLayers:
+  - serializedVersion: 5
+    m_Name: Base Layer
+    m_StateMachine: {fileID: -5602963042399094863}
+    m_Mask: {fileID: 0}
+    m_Motions: []
+    m_Behaviours: []
+    m_BlendingMode: 0
+    m_SyncedLayerIndex: -1
+    m_DefaultWeight: 0
+    m_IKPass: 0
+    m_SyncedLayerAffectsTiming: 0
+    m_Controller: {fileID: 9100000}
+  - serializedVersion: 5
+    m_Name: UpperBody
+    m_StateMachine: {fileID: 706703430971507217}
+    m_Mask: {fileID: 31900000, guid: 4b970b7e4b7660648a57df6710a9b9a5, type: 2}
+    m_Motions: []
+    m_Behaviours: []
+    m_BlendingMode: 0
+    m_SyncedLayerIndex: -1
+    m_DefaultWeight: 1
+    m_IKPass: 0
+    m_SyncedLayerAffectsTiming: 0
+    m_Controller: {fileID: 9100000}
+--- !u!1107 &706703430971507217
+AnimatorStateMachine:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: UpperBody
+  m_ChildStates:
+  - serializedVersion: 1
+    m_State: {fileID: -2121677568855682344}
+    m_Position: {x: 402.87778, y: 566.7998, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 9151853446260027016}
+    m_Position: {x: 475.67776, y: -375.55566, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -4890510909505509788}
+    m_Position: {x: 640.5359, y: 314.12512, z: 0}
+  m_ChildStateMachines: []
+  m_AnyStateTransitions:
+  - {fileID: -5019528401300664571}
+  m_EntryTransitions: []
+  m_StateMachineTransitions: {}
+  m_StateMachineBehaviours: []
+  m_AnyStatePosition: {x: 50, y: 20, z: 0}
+  m_EntryPosition: {x: 50, y: 120, z: 0}
+  m_ExitPosition: {x: 800, y: 120, z: 0}
+  m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
+  m_DefaultState: {fileID: 9151853446260027016}
+--- !u!1101 &796529142284618195
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.15
+  m_TransitionOffset: 0
+  m_ExitTime: 0.85
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &1381778882725410896
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Grounded
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -1645763842379584696}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.13652915
+  m_TransitionOffset: 0.1872593
+  m_ExitTime: 0.65006435
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 2
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &1663782536070211490
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -4890510909505509788}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.1
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &1705606405774109490
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -7469282255733588732}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.47048202
+  m_TransitionOffset: 0.60876185
+  m_ExitTime: 0.66366935
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &1725567275296691115
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Fly
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -3768668417189682236}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -4506558747437489242, guid: d3b2083e086810047ab04d540db8afbc, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &1886603705468522871
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Falling To Roll
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 2933626822602285045}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 8060d6bbae17941429922bb6aac81d24, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &1965893691485178243
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.4340285
+  m_TransitionOffset: 0.36290926
+  m_ExitTime: 0.39948252
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 2
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &2316907928501487792
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: JumpStart
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: 1705606405774109490}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 1
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 7478122292733868173, guid: 98f277b0c8055e143b2fcf058d3c27dc, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &2455683505482688366
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -7469282255733588732}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.25
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9466192
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &2933626822602285045
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.25
+  m_TransitionOffset: 0
+  m_ExitTime: 0.8611111
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &4904900578803202162
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Dying Backwards
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 854230bcf08f12a4e9b2e9051040380c, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &5127204866345149177
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ParkourBarrierVault
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -8618448735755224196}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 27f615911a1ac3a4cbb5e51e2d35d639, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1101 &5185278855704465556
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Flying
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 1725567275296691115}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.1320467
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1101 &5349080262170531704
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.25
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9353448
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &6770980528702385079
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ParkourJumpUp
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -1033060866854900464}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 83f3ddee921b66a4c9d8e2179ec8f51b, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &6904719651407550685
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Idle Walk Run Blend
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -4639224020698590961}
+  - {fileID: 8635457214972911529}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 1
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 1
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 8571049798372811705}
+  m_Tag: 
+  m_SpeedParameter: MotionSpeed
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: Speed
+--- !u!1101 &7604687646627025577
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Jump
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 0}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.07026386
+  m_TransitionOffset: 0.058338698
+  m_ExitTime: 0.8555227
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &7626488318703459360
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.1
+  m_TransitionOffset: 0
+  m_ExitTime: 0.8
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &7927868866144674516
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: HighJump
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -4599328032953898677}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.08
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1101 &7945544101527763686
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: StrafeRight
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -8223206164887185113}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.06
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 0
+--- !u!1101 &8308480711204209675
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: FreeFall
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: -7469282255733588732}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.25
+  m_TransitionOffset: 0
+  m_ExitTime: 0.75
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &8535482861727113507
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Left Strafe
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions:
+  - {fileID: -4321307718771340707}
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: -203655887218126122, guid: 529bdab1e9f75f94d8e07e678bd61f58, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!206 &8571049798372811705
+BlendTree:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Blend Tree
+  m_Childs:
+  - serializedVersion: 2
+    m_Motion: {fileID: -3100369314251171874, guid: 12e52e465ed793a4d801955e9f964a82, type: 3}
+    m_Threshold: 0
+    m_Position: {x: 0, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: Speed
+    m_Mirror: 0
+  - serializedVersion: 2
+    m_Motion: {fileID: 1657602633327794031, guid: 8269a9f8cf495034c817722ac21f309f, type: 3}
+    m_Threshold: 2
+    m_Position: {x: 0, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: Speed
+    m_Mirror: 0
+  - serializedVersion: 2
+    m_Motion: {fileID: -203655887218126122, guid: fb18d54f974db6e4db807160e2072e13, type: 3}
+    m_Threshold: 6
+    m_Position: {x: 0, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: Speed
+    m_Mirror: 0
+  m_BlendParameter: Speed
+  m_BlendParameterY: Speed
+  m_MinThreshold: 0
+  m_MaxThreshold: 6
+  m_UseAutomaticThresholds: 0
+  m_NormalizedBlendValues: 0
+  m_BlendType: 0
+--- !u!1101 &8635457214972911529
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Jump
+    m_EventTreshold: 0
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 2316907928501487792}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.07026373
+  m_TransitionOffset: 0
+  m_ExitTime: 0.03574113
+  m_HasExitTime: 0
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!206 &8738420251406115919
+BlendTree:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Blend Tree
+  m_Childs:
+  - serializedVersion: 2
+    m_Motion: {fileID: -9098803823909532060, guid: 98f277b0c8055e143b2fcf058d3c27dc, type: 3}
+    m_Threshold: 0
+    m_Position: {x: 0, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: Speed
+    m_Mirror: 0
+  - serializedVersion: 2
+    m_Motion: {fileID: 3062299877480904481, guid: 325a26d62b61fa94cb3c97c435efebc5, type: 3}
+    m_Threshold: 2
+    m_Position: {x: 0, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: Speed
+    m_Mirror: 0
+  - serializedVersion: 2
+    m_Motion: {fileID: -2817517482862745934, guid: 3c033631149b9c541bcf155cd94cccba, type: 3}
+    m_Threshold: 6
+    m_Position: {x: 0, y: 0}
+    m_TimeScale: 1
+    m_CycleOffset: 0
+    m_DirectBlendParameter: Speed
+    m_Mirror: 0
+  m_BlendParameter: Speed
+  m_BlendParameterY: Speed
+  m_MinThreshold: 0
+  m_MaxThreshold: 6
+  m_UseAutomaticThresholds: 0
+  m_NormalizedBlendValues: 0
+  m_BlendType: 0
+--- !u!1101 &9022310443906838740
+AnimatorStateTransition:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_Conditions: []
+  m_DstStateMachine: {fileID: 0}
+  m_DstState: {fileID: 6904719651407550685}
+  m_Solo: 0
+  m_Mute: 0
+  m_IsExit: 0
+  serializedVersion: 3
+  m_TransitionDuration: 0.25
+  m_TransitionOffset: 0
+  m_ExitTime: 0.9292453
+  m_HasExitTime: 1
+  m_HasFixedDuration: 1
+  m_InterruptionSource: 0
+  m_OrderedInterruption: 1
+  m_CanTransitionToSelf: 1
+--- !u!1102 &9151853446260027016
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: New State
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 0}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+===== D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Animations\Ellen.controller =====
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!91 &9100000
+AnimatorController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_Name: Ellen
+  serializedVersion: 5
+  m_AnimatorParameters: []
+  m_AnimatorLayers:
+  - serializedVersion: 5
+    m_Name: Base Layer
+    m_StateMachine: {fileID: 1107998315018774626}
+    m_Mask: {fileID: 0}
+    m_Motions: []
+    m_Behaviours: []
+    m_BlendingMode: 0
+    m_SyncedLayerIndex: -1
+    m_DefaultWeight: 0
+    m_IKPass: 0
+    m_SyncedLayerAffectsTiming: 0
+    m_Controller: {fileID: 9100000}
+--- !u!1102 &1102529262865815582
+AnimatorState:
+  serializedVersion: 5
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_Name: Idle
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 7400000, guid: 73e3d6d0fdcfc1d4483701317ca34665, type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1107 &1107998315018774626
+AnimatorStateMachine:
+  serializedVersion: 5
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 0}
+  m_Name: Base Layer
+  m_ChildStates:
+  - serializedVersion: 1
+    m_State: {fileID: 1102529262865815582}
+    m_Position: {x: 0, y: 264, z: 0}
+  m_ChildStateMachines: []
+  m_AnyStateTransitions: []
+  m_EntryTransitions: []
+  m_StateMachineTransitions: {}
+  m_StateMachineBehaviours: []
+  m_AnyStatePosition: {x: 50, y: 20, z: 0}
+  m_EntryPosition: {x: 144, y: 204, z: 0}
+  m_ExitPosition: {x: 800, y: 120, z: 0}
+  m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
+  m_DefaultState: {fileID: 1102529262865815582}
+===== ANIMATION FILES =====
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\AllSkyFree\_AllSkyFreeDemoEnvironment\AllSky_DemoEnvironment.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\AllSkyFree\_AllSkyFreeDemoEnvironment\AllSky_DemoEnvironment02.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\AllSkyFree\_AllSkyFreeDemoEnvironment\AllSky_DemoEnvironment_Center.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\AllSkyFree\_AllSkyFreeDemoEnvironment\AllSky_DemoEnvironment_Light.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Buildings Models\Models\Building1\SM_Building1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Buildings Models\Models\Building2\SM_Building2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Buildings Models\Models\Building5\SM_building5.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Buildings Models\Models\Building6\SM_building6.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\CinderBlock 1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\ConstructionCone 1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\Fence.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\Ibeam.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\LightPole.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\OxygenTank 1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\pallet 1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\RoadDivider 1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\Scaffolding.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\WaterTank.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Industrial Props\Mesh\WorkLight 2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Billboard_2x1_03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Billboard_2x1_05.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Billboard_4x1_03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Billboard_4x1_03_Line.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Billboard_4x1_04.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Billboard_4x1_04_Line.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Billboards\Signboard_01.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Eco_Building_Grid.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Eco_Building_Grid_NightLight.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Eco_Building_Slope.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Eco_Building_Terrace.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Eco_Building_Terrace_NightLight.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Regular_Building_TwistedTower_Large.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Buildings\Regular_Building_TwistedTower_Large_NightLight.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_06.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_06_Wheel_Front_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_06_Wheel_Front_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_06_Wheel_Rear_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_06_Wheel_Rear_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_13.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_13_Spoiler.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_13_Wheel_Front_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_13_Wheel_Front_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_13_Wheel_Rear_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_13_Wheel_Rear_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_16.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_16_Wheel_Front_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_16_Wheel_Front_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_16_Wheel_Rear_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_16_Wheel_Rear_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_19.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_19_Wheel_Front_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_19_Wheel_Front_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_19_Wheel_Rear_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Car_19_Wheel_Rear_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Futuristic_Car_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Futuristic_Car_1_Wheel_Front_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Futuristic_Car_1_Wheel_Front_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Futuristic_Car_1_Wheel_Rear_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Futuristic_Car_1_Wheel_Rear_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Van.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Van_Wheel_Front_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Van_Wheel_Front_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Van_Wheel_Rear_Left.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Cars\Van_Wheel_Rear_Right.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Bus_Stop_02.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Fountain_03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Graffiti_03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Spotlight_01.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Spotlight_02.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\traffic_light_001.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\traffic_light_002.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\traffic_light_003.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_02.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_04.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_05.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_06.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_Can_04.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_Can_05.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_Can_06.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_Can_07.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Props\Trash_Can_08.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_001.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_003.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_009.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_013.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_019.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_020.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Roads\road_022.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Sidewalks\Set_B_Tiles_01.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Sidewalks\Set_B_Tiles_04.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Sidewalks\Set_B_Tiles_05.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Sidewalks\Set_B_Tiles_06.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Sidewalks\Set_B_Tiles_09.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Vegetation\Bush_06.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Vegetation\Bush_07.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Vegetation\Bush_10.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\ithappy\Cartoon_City_Free\Meshes\Vegetation\Palm_03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Characters\Character_SWAT_A.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Character_Kits\Ballistic Shield_A.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Character_Kits\Battering Ram_A.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Character_Kits\TaserGun_A.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Character_Kits\Tonfa_A.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Weapons\AR_W_Black.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Weapons\Pistol_F.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Weapons\Recon_M.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Weapons\ShotGun_P.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Character Series 1_SWAT\Models\Weapons\SMG_Q.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Helicopters Pack Free\Models\Heli_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Helicopters Pack Free\Models\Heli_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Helicopters Pack Free\Models\Heli_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_4.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_5.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_6.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_7.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_8.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Buildings\Building_9.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Boxes\Box_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Boxes\Box_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Boxes\Box_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Boxes\Box_4.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Barrier.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Bus Stop.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Cone.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Fence.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Fuel_Barrel.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Hot_Dog.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Hydrant.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Newspaper_Stand.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Tram_Stop.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Trash_Bag_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Trash_Bag_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Trash_Bag_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Trash_Big.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Trash_Small.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Tree_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Other\Tree_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Big_Road_Sing_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Big_Road_Sing_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Light.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Barrier.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_4.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_5.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_6.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Sign_7.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Work_Sign_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Road_Work_Sign_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Traffic_Light_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Props\Road_Signs\Traffic_Light_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Crossroads_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Crossroads_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Crossroads_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Crossroads_4.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Crosswalk.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Manhole_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Manhole_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Railroad_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Railroad_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Roadworks.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Stopline_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Roads\Road_Stopline_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Buses\Bus_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Buses\Bus_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Buses\Bus_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_1_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_1_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_1_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_2_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_2_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_2_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_3_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_3_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Cars\Car_3_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Ambulance.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Bulldozer.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Excavator.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Fire_Truck.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Gas_Truck.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Police.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Emergency_Vehicles\Taxi.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Main_Hero_Trucks\Main_Truck_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Main_Hero_Trucks\Main_Truck_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Main_Hero_Trucks\Main_Truck_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Main_Hero_Trucks\Main_Truck_4.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Pickups\Pickup_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Pickups\Pickup_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Pickups\Pickup_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trams\Train.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trams\Train_Carriage.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trams\Tram_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trams\Tram_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trams\Tram_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trams\Tram_4.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trucks\Truck_1.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trucks\Truck_2.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Low Poly Simple Urban City 3D Asset Pack\Models\Vehicles\Trucks\Truck_3.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Bench.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\BillBoardBuilding01.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Building01.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Building02.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Building03.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Building04.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Building05.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Car.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\CornerWay.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\CrossWay.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Donut.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\EndWay.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\GarbageBin.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Lantern.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\MailBox.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\StraightWay.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\TrafficLight.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\TrashCanBase.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\TrashCanTop.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\MarpaStudio\Mesh\Umbrella.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Police Car & Helicopter\Animations\Helicopter_Idle.anim
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Police Car & Helicopter\Models\Helicopter.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Police Car & Helicopter\Models\Helicopter_MeshCollider.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Police Car & Helicopter\Models\Interceptor.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Police Car & Helicopter\Models\Interceptor_MeshCollider.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\SpaceRobotKyle\Models\KyleRobot.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Jump--InAir.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Jump--Jump.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Locomotion--Run_N.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Locomotion--Run_N_Land.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Locomotion--Run_S.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Locomotion--Walk_N.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Locomotion--Walk_N_Land.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Animations\Stand--Idle.anim.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Runtime\ThirdPersonController\Character\Models\Armature.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Box_350x250x200_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Box_350x250x300_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Ground_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Ramp_100x100x200_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Ramp_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Stairs_200x100x200_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Stairs_650_400_300_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Structure_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Tunnel_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\Starter Assets\Sample\Environment\Art\Models\Wall_Mesh.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Magic Effects\Models\IceLance.FBX
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Magic Effects\Models\IceShard.FBX
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Magic Effects\Models\RockDebris.FBX
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Magic Effects\Models\RockSpike.FBX
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Animations\@EllenIdle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Models\Candle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Models\Ellen.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Models\FireFly.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Misc Effects\Models\Flakes.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Smoke & Steam Effects\Models\RockDebris.FBX
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\EffectExamples\Water Effects\Models\DropSplash.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\AreaLine.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\CornerWall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\EndWall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\FloorLong.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\FloorMiddle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\FloorShort.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\FloorTiny.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\LongOverhangWall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\Railing.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\SideWall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\SmallLight.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\Stairs.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\UnityTechnologies\ParticlePack\Shared\Environment\Models\Step.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\Jumping with flip .fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Big Jump.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Climbing Down Wall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Climbing Down.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Climbing Up Wall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Cross Punch.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Diagonal Wall Run.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Drop Kick.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Dying Backwards.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Falling Idle (1).fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Falling Idle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Falling To Roll.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Fast Run.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Fighting Idle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Flying Back Death.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Flying Kick.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Flying Knee Punch Combo (1).fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Flying Knee Punch Combo.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Freehang Climb.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Hanging Idle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Hard Landing.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Hook Punch.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Idle Crouching.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Jump From Wall.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Jump Over.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Jumping Over Into Combat.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Jumping.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Knocked Out.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Left Strafe.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Right Strafe.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Running Slide.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Sprint To Wall Climb.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Standing Idle.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Vault Over Box.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Wall Run (1).fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\x bot animations\X Bot@Wall Run.fbx
+D:\Unity Projects\WireGhost-2026-12-16-14-30-06\Assets\_WireGhost\X Bot@Running Slide.fbx

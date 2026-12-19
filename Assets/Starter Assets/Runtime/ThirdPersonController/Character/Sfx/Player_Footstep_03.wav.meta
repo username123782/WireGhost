@@ -22,8 +22,8 @@ AudioImporter:
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 196526
-  packageName: First Person + Third Person | Character Controllers
-  packageVersion: 2.0.2
+  productId: 336166
+  packageName: Genies Avatar SDK
+  packageVersion: 3.8.6
   assetPath: Assets/Starter Assets/Runtime/ThirdPersonController/Character/Sfx/Player_Footstep_03.wav
-  uploadId: 1032646
+  uploadId: 931482

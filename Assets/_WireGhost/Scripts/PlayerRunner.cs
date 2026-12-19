@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -8,7 +8,6 @@ public class PlayerRunner : MonoBehaviour
 {
     public bool isClimbingLedge = false;
     public float climbClipLength = 2.0f;
-    public float vaultClipLength = 0.9f;
     [Header("Movement & Lanes")]
     public float forwardSpeed = 11f;
     public float maxSpeed = 24f;
@@ -28,7 +27,19 @@ public class PlayerRunner : MonoBehaviour
 
     [Header("Parkour Detection")]
     public float rollDropHeight = 2.0f;
-    public float parkourCheckDistance = 2.8f;
+
+    [Header("Parkour / QTE Sync")]
+    [Tooltip("Freeze the runner at the launch point while the QTE is open, so the action always starts exactly at the obstacle edge.")]
+    public bool holdDuringQTE = true;
+    public bool enableAutoJump = false;
+    [Tooltip("Upper limit for the animation speed used to fit a clip into a short movement. Lower = more natural, but the clip may still be playing after landing.")]
+    public float maxParkourAnimSpeed = 2f;
+
+    [Header("Ledge Climb")]
+    [Tooltip("How far below the ledge the character's pivot (feet) hangs while gripping it. About body height minus arm length. Raise it if the hands sit above the ledge, lower it if they sit below.")]
+    public float ledgeHangReach = 1.75f;
+    [Tooltip("Seconds used to step up to the wall and settle into the hang before the pull-up.")]
+    public float ledgeGrabTime = 0.12f;
 
     [Header("Slide Timing & Cooldown")]
     public float slideDuration = 0.62f;
@@ -42,7 +53,7 @@ public class PlayerRunner : MonoBehaviour
     public float punchRange = 2.4f;
 
     [Header("Health (Ready for Boss Fight Healthbar)")]
-    public int maxHealth = 3;
+    public int maxHealth = 1;
     public float invincibleTime = 1.2f;
     public float respawnDelay = 1.6f;
     public UnityEvent<int, int> onHealthChanged; // (currentHealth, maxHealth)
@@ -78,6 +89,17 @@ public class PlayerRunner : MonoBehaviour
     private bool wasGrounded;
     private float fallStartY;
 
+    // Parkour / QTE sync state
+    private bool qteHolding;
+    private bool qteResolved;
+    private float qteHoldUntil;
+    private ParkourZone pendingZone;
+    private ParkourZone lastExecutedZone;
+    private bool suppressFreeFall;
+    private Coroutine fitRoutine;
+    private bool rollArmed;
+    private float rollArmedTime;
+
     private static readonly int AnimSpeed = Animator.StringToHash("Speed");
     private static readonly int AnimGrounded = Animator.StringToHash("Grounded");
     private static readonly int AnimJump = Animator.StringToHash("Jump");
@@ -87,7 +109,6 @@ public class PlayerRunner : MonoBehaviour
     private static readonly int AnimPunch = Animator.StringToHash("Punch");
     private static readonly int AnimDie = Animator.StringToHash("Die");
     private static readonly int AnimLandRoll = Animator.StringToHash("LandRoll");
-    private static readonly int AnimHighJump = Animator.StringToHash("HighJump");
     private static readonly int AnimLedgeGrab = Animator.StringToHash("LedgeGrab");
 
     void Awake()
@@ -115,6 +136,10 @@ public class PlayerRunner : MonoBehaviour
     void Update()
     {
         if (IsDead) return;
+
+        // QTE open or answered: launch exactly at the zone's launch point
+        if (pendingZone != null)
+            UpdatePendingZone();
 
         // 1. Invincibility flash after taking a hit
         if (invincibleTimer > 0f)
@@ -175,7 +200,7 @@ public class PlayerRunner : MonoBehaviour
         float targetX = currentLane * laneWidth;
         float deltaX = (targetX - transform.position.x) * laneSwitchSpeed;
 
-        if (!isClimbingLedge)
+        if (!isClimbingLedge && !qteHolding)
         {
             // 6. Gravity & fast-fall
             if (controller.isGrounded && verticalVelocity < 0f)
@@ -209,38 +234,18 @@ public class PlayerRunner : MonoBehaviour
     void Jump()
     {
         if (!controller.isGrounded) return;
-        if (IsSliding) return;
+        if (IsSliding || isClimbingLedge || pendingZone != null) return;
 
         verticalVelocity = jumpForce;
         fallStartY = transform.position.y;
 
         if (animator != null)
-        {
-            // Check for a higher obstacle / ledge ahead
-            Vector3 chestOrigin = transform.position + Vector3.up * 0.9f;
-            Vector3 highOrigin = transform.position + Vector3.up * 1.9f;
-
-            bool blockedLow = Physics.Raycast(chestOrigin, Vector3.forward, parkourCheckDistance);
-            bool blockedHigh = Physics.Raycast(highOrigin, Vector3.forward, parkourCheckDistance);
-
-            if (blockedLow && !blockedHigh)
-            {
-                animator.SetTrigger(AnimHighJump);
-            }
-            else if (blockedLow && blockedHigh)
-            {
-                animator.SetTrigger(AnimLedgeGrab);
-            }
-            else
-            {
-                animator.SetBool(AnimJump, true);
-            }
-        }
+            animator.SetBool(AnimJump, true);
     }
 
     void TryStartSlide()
     {
-        if (IsSliding || slideCooldownTimer > 0f) return;
+        if (IsSliding || slideCooldownTimer > 0f || pendingZone != null || isClimbingLedge) return;
 
         if (IsPunching) EndPunch();
 
@@ -260,7 +265,7 @@ public class PlayerRunner : MonoBehaviour
 
     void TryStartPunch()
     {
-        if (IsPunching || punchCooldownTimer > 0f || IsSliding) return;
+        if (IsPunching || punchCooldownTimer > 0f || IsSliding || pendingZone != null || isClimbingLedge) return;
 
         IsPunching = true;
         punchTimer = punchDuration;
@@ -308,10 +313,18 @@ public class PlayerRunner : MonoBehaviour
 
         if (IsSliding) EndSlide();
         if (IsPunching) EndPunch();
+        CancelParkour();
 
         if (animator != null)
         {
+            animator.speed = 1f;
+            animator.SetBool(AnimSlide, false);
+            animator.SetBool(AnimJump, false);
+            animator.SetBool(AnimFreeFall, false);
             animator.SetFloat(AnimSpeed, 0f);
+            animator.ResetTrigger(AnimPunch);
+            animator.ResetTrigger(AnimLandRoll);
+            animator.ResetTrigger(AnimLedgeGrab);
             animator.SetTrigger(AnimDie);
         }
 
@@ -322,6 +335,8 @@ public class PlayerRunner : MonoBehaviour
     public void Respawn()
     {
         Debug.Log("Respawning from the beginning! Score reached: " + Mathf.FloorToInt(score));
+
+        CancelParkour();
 
         if (IsSliding)
             EndSlide();
@@ -353,7 +368,6 @@ public class PlayerRunner : MonoBehaviour
             animator.ResetTrigger(AnimDie);
             animator.ResetTrigger(AnimPunch);
             animator.ResetTrigger(AnimLandRoll);
-            animator.ResetTrigger(AnimHighJump);
             animator.ResetTrigger(AnimLedgeGrab);
             animator.SetBool(AnimSlide, false);
             animator.SetBool(AnimJump, false);
@@ -366,6 +380,42 @@ public class PlayerRunner : MonoBehaviour
             spawner = FindFirstObjectByType<ObstacleSpawner>();
         if (spawner != null)
             spawner.ResetLevel();
+
+        // Parkour training course: rebuild it, otherwise the stations behind us are gone
+        ParkourTrainingSpawner parkourSpawner = FindFirstObjectByType<ParkourTrainingSpawner>();
+        if (parkourSpawner != null)
+            parkourSpawner.ResetLevel();
+    }
+
+    // Stops any running parkour action and clears every flag that could leave the runner frozen,
+    // floating or with a stuck animator speed.
+    void CancelParkour()
+    {
+        if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine);
+        activeParkourRoutine = null;
+        if (fitRoutine != null) StopCoroutine(fitRoutine);
+        fitRoutine = null;
+        isClimbingLedge = false;
+        qteHolding = false;
+        qteResolved = false;
+        pendingZone = null;
+        lastExecutedZone = null;
+        suppressFreeFall = false;
+        rollArmed = false;
+        lastRollTriggerTime = -10f;
+
+        if (ParkourQTEController.Instance != null)
+            ParkourQTEController.Instance.CancelQTE();
+
+        foreach (ParkourZone z in FindObjectsByType<ParkourZone>(FindObjectsSortMode.None))
+            z.ResetZone();
+
+        if (animator != null)
+        {
+            animator.speed = 1f;
+            animator.ResetTrigger(AnimLedgeGrab);
+            animator.ResetTrigger(AnimLandRoll);
+        }
     }
 
     void SetRenderersVisible(bool visible)
@@ -389,15 +439,16 @@ public class PlayerRunner : MonoBehaviour
         else if (grounded && !wasGrounded)
         {
             float dropDist = fallStartY - transform.position.y;
-            if (dropDist >= rollDropHeight && !IsSliding && !IsPunching && animator != null)
-            {
-                animator.SetTrigger(AnimLandRoll);
-            }
+            if (animator != null && (dropDist >= rollDropHeight || rollArmed))
+                TryLandRoll();
+            rollArmed = false;
         }
         else if (!grounded && transform.position.y > fallStartY)
         {
             fallStartY = transform.position.y;
         }
+
+        if (rollArmed && Time.time - rollArmedTime > 2.5f) rollArmed = false;
 
         wasGrounded = grounded;
 
@@ -405,7 +456,7 @@ public class PlayerRunner : MonoBehaviour
         {
             float animSpeedMult = Mathf.Clamp(forwardSpeed / runAnimReferenceSpeed, minRunAnimSpeed, maxRunAnimSpeed);
 
-            animator.SetFloat(AnimSpeed, 6f);
+            animator.SetFloat(AnimSpeed, qteHolding ? 0f : 6f);
             animator.SetFloat(AnimMotionSpeed, animSpeedMult);
             animator.SetBool(AnimGrounded, grounded);
             animator.SetBool(AnimSlide, IsSliding);
@@ -413,7 +464,7 @@ public class PlayerRunner : MonoBehaviour
             if (grounded && verticalVelocity <= 0f)
                 animator.SetBool(AnimJump, false);
 
-            animator.SetBool(AnimFreeFall, !grounded && verticalVelocity < -1.5f);
+            animator.SetBool(AnimFreeFall, !grounded && verticalVelocity < -1.5f && !suppressFreeFall);
         }
 
         if (visualModel != null)
@@ -444,78 +495,277 @@ public class PlayerRunner : MonoBehaviour
     private float lastRollTriggerTime = -10f;
     private Coroutine activeParkourRoutine;
 
+    // Fires when CharacterController physically bumps into a solid BoxCollider (Is Trigger = false)
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (IsDead || invincibleTimer > 0f) return;
+
+        Obstacle obs = hit.collider.GetComponentInParent<Obstacle>();
+        if (obs != null)
+        {
+            Debug.Log($"[CP1] Solid hit obstacle: {hit.collider.name}");
+            TakeHit(obs.damage);
+        }
+    }
+
+    // Fires for triggers (ParkourZone AND any Obstacle with Is Trigger = true)
     void OnTriggerEnter(Collider other)
     {
+        if (IsDead) return;
+
+        Obstacle obs = other.GetComponentInParent<Obstacle>();
+        if (obs != null)
+        {
+            Debug.Log($"[CP1] Trigger hit obstacle: {other.name}");
+            TakeHit(obs.damage);
+            return;
+        }
+
         ParkourZone zone = other.GetComponent<ParkourZone>();
-        if (zone == null || animator == null || IsDead) return;
+        if (zone == null || animator == null) return;
+
+        if (!enableAutoJump) return;
+        if (zone.UsesQTE && ParkourQTEController.Instance != null)
+        {
+            // ParkourZone opens the QTE and calls OnQTEStarted(); the action runs at the zone launch point (UpdatePendingZone).
+            Debug.Log($"[QTE] Holding auto-jump on {zone.name} until button pressed.");
+            return;
+        }
+
+        ExecuteParkourZone(zone);
+    }
+
+    // Called by ParkourZone once its QTE is actually open (the QTE opens before the launch point).
+    public void OnQTEStarted(ParkourZone zone)
+    {
+        if (IsDead || zone == null) return;
+        pendingZone = zone;
+        qteResolved = false;
+        qteHolding = false;
+        float qteTime = ParkourQTEController.Instance != null ? ParkourQTEController.Instance.qteRealDuration : 1.8f;
+        qteHoldUntil = Time.unscaledTime + qteTime + 0.75f;   // failsafe if the callback never arrives
+    }
+
+    public void OnParkourQTESuccess(ParkourZone zone) { FinishQTE(zone); }
+    public void OnParkourQTEFail(ParkourZone zone) { FinishQTE(zone); }
+
+    void FinishQTE(ParkourZone zone)
+    {
+        if (IsDead || zone == null || animator == null) return;
+        if (pendingZone == zone)
+        {
+            if (holdDuringQTE)
+            {
+                qteResolved = true;      // UpdatePendingZone() launches it when the runner reaches the launch point
+                return;
+            }
+            pendingZone = null;
+        }
+        ExecuteParkourZone(zone);
+    }
+
+    void UpdatePendingZone()
+    {
+        if (Time.unscaledTime > qteHoldUntil) qteResolved = true;
+
+        bool atLaunch = transform.position.z >= pendingZone.LaunchZ;
+        if (qteResolved && atLaunch)
+        {
+            ParkourZone z = pendingZone;
+            pendingZone = null;
+            qteHolding = false;
+            qteResolved = false;
+            ExecuteParkourZone(z);
+        }
+        else if (!qteResolved && atLaunch && holdDuringQTE)
+        {
+            qteHolding = true;           // reached the launch point before the QTE was answered: wait here
+        }
+    }
+
+    // Starts a parkour movement routine. If stateName is given, the Animator state's speed is
+    // fitted so the clip lasts 'dur' seconds (until the state's exit point 'useFraction').
+    void StartParkour(IEnumerator routine, string stateName = null, float dur = 0f, float useFraction = 0.9f, float fallbackClipLen = 0f)
+    {
+        if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine);
+        ResetAnimSpeed();
+        suppressFreeFall = false;
+        activeParkourRoutine = StartCoroutine(routine);
+        if (!string.IsNullOrEmpty(stateName) && dur > 0f)
+            fitRoutine = StartCoroutine(FitClipToDuration(stateName, dur, useFraction, fallbackClipLen));
+    }
+
+    void ResetAnimSpeed()
+    {
+        if (fitRoutine != null) StopCoroutine(fitRoutine);
+        fitRoutine = null;
+        if (animator != null) animator.speed = 1f;
+    }
+
+    // Reads the REAL length of the clip from the Animator (including the state's own Speed value,
+    // e.g. Freehang Climb = 2.5) and sets animator.speed so the clip fits the movement.
+    IEnumerator FitClipToDuration(string stateName, float dur, float useFraction, float fallbackClipLen)
+    {
+        int hash = Animator.StringToHash(stateName);
+        float clipSeconds = fallbackClipLen;   // real seconds at animator.speed = 1
+        bool measured = false;
+
+        for (int i = 0; i < 8 && !measured; i++)
+        {
+            yield return null;
+            AnimatorStateInfo info = animator.IsInTransition(0)
+                ? animator.GetNextAnimatorStateInfo(0)
+                : animator.GetCurrentAnimatorStateInfo(0);
+            if (info.shortNameHash == hash)
+            {
+                clipSeconds = info.length / Mathf.Max(0.01f, info.speedMultiplier);
+                measured = true;
+            }
+        }
+
+        if (clipSeconds > 0f)
+        {
+            float spd = Mathf.Clamp(clipSeconds * useFraction / Mathf.Max(0.2f, dur), 0.5f, maxParkourAnimSpeed);
+            animator.speed = spd;
+            Debug.Log($"[Sync] {stateName}: clip {clipSeconds:F2}s ({(measured ? "measured" : "fallback")}), movement {dur:F2}s -> animator speed x{spd:F2}");
+        }
+        fitRoutine = null;
+    }
+
+    // One roll per landing: the landing check and the roll zone share this cooldown.
+    void TryLandRoll()
+    {
+        if (animator == null || IsSliding || IsPunching) return;
+        if (Time.time - lastRollTriggerTime < 0.6f) return;
+        lastRollTriggerTime = Time.time;
+        animator.ResetTrigger(AnimLandRoll);
+        animator.SetTrigger(AnimLandRoll);
+    }
+
+    void ExecuteParkourZone(ParkourZone zone)
+    {
+        if (zone == lastExecutedZone) return;   // QTE callback + failsafe must not fire the action twice
+        lastExecutedZone = zone;
 
         switch (zone.actionType)
         {
             case ParkourActionType.FreehangClimb:
                 if (isClimbingLedge) break;
+                pendingZone = null;
+                qteHolding = false;
+                qteResolved = false;
+                verticalVelocity = 0f;
+                animator.SetBool(AnimJump, false);
                 animator.ResetTrigger(AnimLedgeGrab);
                 animator.SetTrigger(AnimLedgeGrab);
-                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine); animator.speed = 1f;
-                activeParkourRoutine = StartCoroutine(ClimbLedgeRoutine(
+                StartParkour(ClimbLedgeRoutine(
                     zone.climbTargetY + 0.05f,
                     zone.climbEndZ,
                     zone.climbDuration,
-                    zone.climbForwardClearance));
+                    zone.climbForwardClearance),
+                    "Freehang Climb", Mathf.Max(0.3f, zone.climbDuration), 0.93f, climbClipLength);
                 break;
 
-            case ParkourActionType.VaultOverBox:
-                animator.ResetTrigger(AnimHighJump);
-                animator.SetTrigger(AnimHighJump);
-                if (activeParkourRoutine != null) StopCoroutine(activeParkourRoutine); animator.speed = 1f;
-                activeParkourRoutine = StartCoroutine(VaultOverBoxRoutine(
-                    zone.vaultBoostY,
-                    zone.vaultBoostZ,
-                    zone.vaultDuration));
+            case ParkourActionType.GapJump:
+                // Normal jump animation; free-fall may take over on the way down.
+                animator.SetBool(AnimJump, true);
+                StartParkour(LeapRoutine(zone.vaultBoostY, zone.vaultBoostZ, zone.vaultDuration, true));
+                break;
+
+            case ParkourActionType.JumpUpOnto:
+                // ParkourJumpUp removed from Animator -> use normal Jump
+                animator.SetBool(AnimJump, true);
+                StartParkour(LeapRoutine(zone.vaultBoostY, zone.vaultBoostZ, zone.vaultDuration, true));
+                break;
+
+            case ParkourActionType.BarrierVault:
+                // Replaced vault with normal jump animation
+                animator.SetBool(AnimJump, true);
+                StartParkour(LeapRoutine(zone.vaultBoostY, zone.vaultBoostZ, zone.vaultDuration, true));
                 break;
 
             case ParkourActionType.FallToRoll:
-                if (!IsSliding && !IsPunching && Time.time - lastRollTriggerTime > 0.6f)
+                // Roll on touchdown, not on entering the zone mid-air
+                if (controller.isGrounded)
+                    TryLandRoll();
+                else
                 {
-                    lastRollTriggerTime = Time.time;
-                    animator.ResetTrigger(AnimLandRoll);
-                    animator.SetTrigger(AnimLandRoll);
+                    rollArmed = true;
+                    rollArmedTime = Time.time;
                 }
                 break;
         }
     }
 
-        IEnumerator ClimbLedgeRoutine(float targetY, float endZ, float duration, float forwardClearance)
+    // Distance to the wall in front of the runner (Z of the wall face), or NaN if there is none.
+    float FindWallZ()
+    {
+        Vector3 origin = transform.position + Vector3.up * 0.5f;
+        if (Physics.Raycast(origin, Vector3.forward, out RaycastHit hit, 3f, ~0, QueryTriggerInteraction.Ignore))
+            return hit.point.z;
+        return float.NaN;
+    }
+
+    IEnumerator ClimbLedgeRoutine(float targetY, float endZ, float duration, float forwardClearance)
     {
         isClimbingLedge = true;
-        float prevAnimSpeed = animator.speed;
+        suppressFreeFall = true;
         float dur = Mathf.Max(0.3f, duration);
-        animator.speed = Mathf.Clamp(climbClipLength / dur, 0.8f, 1.6f);
 
         float startY = transform.position.y;
+        float startZ = transform.position.z;
         float deckY = Mathf.Max(startY, targetY);
-        float liftTime = dur * 0.6f;
+
+        // Where is the wall? Hands must grip the ledge, so the body has to be AGAINST the wall,
+        // not a metre in front of it.
+        float wallZ = FindWallZ();
+        bool haveWall = !float.IsNaN(wallZ);
+        float standZ = haveWall ? Mathf.Max(startZ, wallZ - (controller.radius + controller.skinWidth + 0.03f)) : startZ;
+        float hangY = deckY - ledgeHangReach;
+        float mantleEndZ = haveWall
+            ? wallZ + Mathf.Max(0.35f, forwardClearance - (wallZ - startZ))
+            : startZ + forwardClearance;
+
+        float grabTime = Mathf.Min(ledgeGrabTime, dur * 0.25f);
+        float liftTime = Mathf.Max(0.2f, dur * 0.6f - grabTime);
         float mantleTime = dur * 0.4f;
 
-        // Phase 1: straight up, no horizontal push into the wall
+        // Phase 0: step up to the wall and settle into the hang
         float t = 0f;
+        while (t < grabTime && !IsDead)
+        {
+            t += Time.deltaTime;
+            float s = Mathf.Clamp01(t / grabTime);
+            s = s * s * (3f - 2f * s);
+            Vector3 want = new Vector3(transform.position.x, Mathf.Lerp(startY, hangY, s), Mathf.Lerp(startZ, standZ, s));
+            verticalVelocity = 0f;
+            controller.Move(want - transform.position);
+            yield return null;
+        }
+
+        // Phase 1: straight up the wall
+        float liftStartY = transform.position.y;
+        t = 0f;
         while (t < liftTime && !IsDead)
         {
             t += Time.deltaTime;
             float s = Mathf.Clamp01(t / liftTime);
-            float y = Mathf.Lerp(startY, deckY + 0.1f, s * s * (3f - 2f * s));
+            float y = Mathf.Lerp(liftStartY, deckY + 0.05f, s * s * (3f - 2f * s));
             verticalVelocity = 0f;
             controller.Move(new Vector3(0f, y - transform.position.y, 0f));
             yield return null;
         }
 
-        // Phase 2: forward over the lip while slightly above the deck
+        // Phase 2: forward over the lip
+        float mantleStartZ = transform.position.z;
         t = 0f;
-        float fwdPerSec = forwardClearance / mantleTime;
         while (t < mantleTime && !IsDead)
         {
             t += Time.deltaTime;
+            float s = Mathf.Clamp01(t / mantleTime);
+            float z = Mathf.Lerp(mantleStartZ, mantleEndZ, s * s * (3f - 2f * s));
             verticalVelocity = 0f;
-            controller.Move(new Vector3(0f, 0f, fwdPerSec * Time.deltaTime));
+            controller.Move(new Vector3(0f, 0f, z - transform.position.z));
             yield return null;
         }
 
@@ -527,28 +777,34 @@ public class PlayerRunner : MonoBehaviour
             yield return null;
         }
 
-        animator.speed = prevAnimSpeed;
+        ResetAnimSpeed();
+        suppressFreeFall = false;
         isClimbingLedge = false;
         verticalVelocity = -5f;
         activeParkourRoutine = null;
     }
 
-    IEnumerator VaultOverBoxRoutine(float boostY, float forwardDist, float duration)
+    // Launches the runner (gravity does the arc). holdAnim blocks the free-fall animation so it cannot cut
+    // the parkour clip short. The routine ends at the planned flight time, or as soon as the runner lands.
+    IEnumerator LeapRoutine(float boostY, float forwardDist, float duration, bool holdAnim)
     {
-        float prevAnimSpeed = animator.speed;
-        animator.speed = Mathf.Clamp(vaultClipLength / Mathf.Max(0.2f, duration), 0.8f, 1.6f);
-        verticalVelocity = Mathf.Max(verticalVelocity, boostY);   // launch only; gravity does the arc
-        float forwardPerSec = forwardDist / Mathf.Max(0.12f, duration);
+        float dur = Mathf.Max(0.2f, duration);
+        suppressFreeFall = holdAnim;
+
+        verticalVelocity = Mathf.Max(verticalVelocity, boostY);
+        float forwardPerSec = forwardDist / Mathf.Max(0.12f, dur);
         float elapsed = 0f;
 
-        while (elapsed < duration && !IsDead)
+        while (elapsed < dur && !IsDead)
         {
             elapsed += Time.deltaTime;
             if (forwardPerSec > 0f) controller.Move(new Vector3(0f, 0f, forwardPerSec * Time.deltaTime));
+            if (elapsed > 0.15f && controller.isGrounded && verticalVelocity <= 0f) break;   // landed early
             yield return null;
         }
 
-        animator.speed = prevAnimSpeed;
+        ResetAnimSpeed();
+        suppressFreeFall = false;
         activeParkourRoutine = null;
     }
 }
